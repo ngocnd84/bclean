@@ -87,3 +87,15 @@ StoreKit/        Cấu hình thanh toán giả lập để test
 ## Việc để phase sau (chưa có trong v1.0)
 
 Gộp danh bạ trùng · Dọn lịch cũ · Thư mục bí mật (khoá Face ID) · Widget dung lượng · Nhắc dọn định kỳ (notification) · Phân tích AI nâng cao (ảnh tài liệu, hoá đơn, meme) · Bản Android.
+
+## Voucher (mã ưu đãi) — ví dụ chiến dịch cư dân Royal City
+
+App đã có nút **"Có mã ưu đãi? Nhập mã"** (paywall) và **"Nhập mã ưu đãi"** (Cài đặt), dùng Offer Codes của Apple.
+
+1. App phải ở trạng thái *Ready for Distribution* và gói `vn.bentic.bclean.lifetime` đã *Approved* thì mới tạo được mã.
+2. App Store Connect → app → In-App Purchases → `lifetime` → Offer Codes → tạo offer giá 49.000đ (giá niêm yết 99.000đ, giảm đúng 50%).
+3. Tạo **custom code** dễ nhớ, mỗi kênh một mã để đo hiệu quả, ví dụ `RCZALO`, `RCTHANGMAY`, `RCBOOTH`; đặt giới hạn số lượt.
+4. Link quét QR đi thẳng tới màn hình nhận mã của App Store:
+   `https://apps.apple.com/redeem?ctx=offercodes&id=<APP_ID>&code=RCZALO`
+5. **Bật Family Sharing** cho gói Trọn đời → 1 hộ mua, cả nhà (tối đa 6 người) cùng dùng.
+6. Thử 2–3 mã thật trước khi in tờ rơi: diễn đàn Apple có báo lỗi "This promotional offer is not available" với mã cho gói mua 1 lần.
