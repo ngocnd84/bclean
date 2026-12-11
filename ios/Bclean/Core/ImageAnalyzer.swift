@@ -117,6 +117,7 @@ struct AnalysisRecord: Codable {
     var liveBytes: Int64
     var hashBits: Int64?
     var sharpness: Double
+    var convertible: Bool?
 
     var hash: UInt64? { hashBits.map { UInt64(bitPattern: $0) } }
 }
@@ -130,7 +131,7 @@ final class AnalysisCache {
 
     private static var fileURL: URL {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return dir.appendingPathComponent("bclean-analysis-v1.json")
+        return dir.appendingPathComponent("bclean-analysis-v2.json")
     }
 
     static func load() -> AnalysisCache {

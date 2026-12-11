@@ -74,7 +74,8 @@ struct LibraryScanner {
             return MediaItem(asset: images[i],
                              bytes: r?.bytes ?? 0,
                              liveBytes: r?.liveBytes ?? 0,
-                             sharpness: r?.sharpness ?? -1)
+                             sharpness: r?.sharpness ?? -1,
+                             convertible: r?.convertible ?? false)
         }
 
         out.duplicates = dupIndexGroups
@@ -131,6 +132,7 @@ struct LibraryScanner {
         var screenshots: [MediaItem] = []
         var blurry: [MediaItem] = []
         var live: [MediaItem] = []
+        var heic: [MediaItem] = []
         var libraryBytes: Int64 = 0
         for i in images.indices {
             let m = item(i)
@@ -143,11 +145,14 @@ struct LibraryScanner {
             }
             if subtypes.contains(.photoLive) && m.liveBytes > 0 {
                 live.append(m)
+            } else if m.convertible && !inDuplicate.contains(i) {
+                heic.append(m)
             }
         }
         out.screenshots = screenshots.sorted { ($0.creationDate ?? .distantPast) < ($1.creationDate ?? .distantPast) }
         out.blurry = blurry.sorted { $0.sharpness < $1.sharpness }
         out.livePhotos = live.sorted { $0.liveBytes > $1.liveBytes }
+        out.heic = heic.sorted { $0.bytes > $1.bytes }
 
         // 6. Video theo dung lượng
         var videoItems: [MediaItem] = []
@@ -158,7 +163,7 @@ struct LibraryScanner {
             } else {
                 bytes = AssetSizeReader.sizes(for: v).total
                 cache.set(AnalysisRecord(mod: AnalysisCache.modKey(v), bytes: bytes, liveBytes: 0,
-                                         hashBits: nil, sharpness: -1), for: v)
+                                         hashBits: nil, sharpness: -1, convertible: false), for: v)
             }
             libraryBytes += bytes
             videoItems.append(MediaItem(asset: v, bytes: bytes))
@@ -185,6 +190,7 @@ struct LibraryScanner {
                               bytes: sizes.total,
                               liveBytes: sizes.liveVideo,
                               hashBits: hash.map { Int64(bitPattern: $0) },
-                              sharpness: sharp)
+                              sharpness: sharp,
+                              convertible: sizes.convertible)
     }
 }

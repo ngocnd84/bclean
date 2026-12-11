@@ -5,6 +5,8 @@
 "cat_count_%d_%@" = "%ld mục · %@";
 "cat_duplicates" = "Ảnh trùng";
 "cat_duplicates_sub" = "Các bản sao giống hệt nhau (ảnh lưu lại, tải về nhiều lần).";
+"cat_heic" = "Ảnh JPEG/PNG nén được";
+"cat_heic_sub" = "Ảnh JPEG/PNG (ảnh lưu từ Zalo, Facebook, ảnh chụp màn hình…) chuyển sang HEIC nhìn như cũ mà nhẹ hơn khoảng 40–50%. Ảnh mới giữ ngày chụp, vị trí, yêu thích nhưng sẽ rời khỏi album cũ.";
 "cat_livePhotos" = "Live Photo";
 "cat_livePhotos_sub" = "Chuyển Live Photo thành ảnh tĩnh để bỏ phần video đi kèm — giữ nguyên ảnh.";
 "cat_screenshots" = "Ảnh chụp màn hình";
@@ -24,12 +26,15 @@
 "compress_light_detail" = "Full HD (HEVC) — gần như không thấy khác biệt.";
 "compress_not_smaller" = "Video này đã được tối ưu, nén thêm không nhỏ hơn. Thử mức nén mạnh hơn.";
 "compress_now" = "Nén ngay";
+"compress_original" = "Gốc";
+"compress_original_detail" = "Giữ nguyên độ phân giải, chuyển sang HEVC — hợp với video cũ, video tải về.";
 "compress_strong" = "Mạnh";
 "compress_strong_detail" = "540p — tiết kiệm tối đa, phù hợp video lưu niệm ít xem.";
 "compress_title" = "Nén video";
 "compressing" = "Đang nén…";
 "contact_support" = "Liên hệ hỗ trợ";
 "continue" = "Tiếp tục";
+"convert_heic_%@" = "Chuyển sang HEIC · tiết kiệm ~%@";
 "convert_still_%@" = "Chuyển thành ảnh tĩnh · tiết kiệm %@";
 "delete_count_%d" = "Xoá %ld mục";
 "delete_n_%d_%@" = "Xoá %ld mục · %@";
@@ -39,6 +44,8 @@
 "done" = "Xong";
 "done_converted_%d_%@" = "Đã chuyển %ld Live Photo thành ảnh tĩnh, tiết kiệm %@.";
 "done_deleted_%d_%@" = "Đã xoá %ld mục, giải phóng %@.";
+"done_heic_%d_%@" = "Đã chuyển %ld ảnh sang HEIC, tiết kiệm %@.";
+"done_hidden_%d" = "Đã chuyển %ld mục vào album \"Bị ẩn\" của iOS. Xem lại trong Ảnh > Album > Bị ẩn.";
 "done_recently_deleted_tip" = "Lưu ý: iOS giữ ảnh đã xoá trong album \"Đã xoá gần đây\" 30 ngày. Muốn có dung lượng ngay, mở app Ảnh > Album > Đã xoá gần đây > Chọn > Xoá tất cả.";
 "done_title" = "Xong!";
 "empty_body" = "Không tìm thấy mục nào trong nhóm này.";
@@ -53,6 +60,8 @@
 "get_started" = "Bắt đầu";
 "group_header_%d_%@" = "%ld ảnh · %@";
 "group_hint" = "Ảnh có nhãn \"Tốt nhất\" được giữ lại.";
+"heic_nothing_smaller" = "Các ảnh đã chọn đã được tối ưu, chuyển sang HEIC không nhỏ hơn.";
+"hide_selected" = "Ẩn ảnh đã chọn (album Bị ẩn)";
 "limited_body" = "Chọn \"Toàn bộ ảnh\" trong Cài đặt để tìm được hết ảnh trùng và video nặng.";
 "limited_title" = "Bclean chỉ thấy một phần thư viện";
 "marked_%d" = "đã đánh dấu %ld";
@@ -87,6 +96,8 @@
 "pro_banner_title" = "Nâng cấp Bclean Pro";
 "pw_continue" = "Tiếp tục";
 "pw_feat_compress" = "Nén video không giới hạn";
+"pw_feat_family" = "Dùng chung cả gia đình (Chia sẻ trong gia đình, tối đa 6 người)";
+"pw_feat_heic" = "Chuyển ảnh JPEG/PNG sang HEIC, nhẹ hơn ~40%";
 "pw_feat_live" = "Chuyển Live Photo hàng loạt";
 "pw_feat_private" = "Không quảng cáo, không theo dõi";
 "pw_feat_support" = "Ủng hộ đội ngũ phát triển tại Việt Nam";
@@ -100,6 +111,8 @@
 "quota_remaining_%d" = "Hôm nay bạn chỉ còn %ld lượt xoá miễn phí. Bỏ bớt lựa chọn hoặc nâng cấp Pro.";
 "quota_used_up" = "Bạn đã dùng hết lượt xoá miễn phí hôm nay. Quay lại ngày mai hoặc nâng cấp Pro.";
 "rate_app" = "Đánh giá Bclean";
+"redeem_code" = "Có mã ưu đãi? Nhập mã";
+"redeem_code_settings" = "Nhập mã ưu đãi";
 "rescan" = "Quét lại thư viện";
 "reset_cache" = "Xoá bộ nhớ đệm phân tích";
 "reset_cache_confirm" = "Bclean sẽ phân tích lại toàn bộ ảnh (mất vài phút). Không ảnh nào bị xoá.";

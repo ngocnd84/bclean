@@ -1,5 +1,7 @@
 import AVFoundation
+import ImageIO
 import Photos
+import UniformTypeIdentifiers
 
 /// Các thao tác GHI vào thư viện ảnh. iOS luôn hiện hộp thoại xác nhận trước khi xoá.
 enum PhotoActions {
@@ -54,6 +56,70 @@ enum PhotoActions {
         return prepared.count
     }
 
+    /// Ẩn ảnh vào album "Bị ẩn" của iOS (không xoá, không tốn dung lượng thêm)
+    static func hide(_ assets: [PHAsset]) async throws {
+        try await PHPhotoLibrary.shared().performChanges {
+            for a in assets {
+                PHAssetChangeRequest(for: a).isHidden = true
+            }
+        }
+    }
+
+    /// JPEG/PNG → HEIC: tạo ảnh HEIC mới (giữ ngày chụp, vị trí, yêu thích, EXIF), rồi xoá bản gốc.
+    /// Ảnh nào HEIC không nhỏ hơn thì bỏ qua. Trả về số ảnh đã chuyển và dung lượng tiết kiệm.
+    static func convertToHEIC(_ assets: [PHAsset], quality: Double) async throws -> (count: Int, saved: Int64) {
+        var prepared: [(PHAsset, URL, Int64)] = []
+        let tmp = FileManager.default.temporaryDirectory
+        for asset in assets {
+            let resources = PHAssetResource.assetResources(for: asset)
+            guard let res = resources.first(where: { $0.type == .fullSizePhoto })
+                    ?? resources.first(where: { $0.type == .photo }) else { continue }
+            let src = tmp.appendingPathComponent(UUID().uuidString)
+            let opts = PHAssetResourceRequestOptions()
+            opts.isNetworkAccessAllowed = true
+            try await PHAssetResourceManager.default().writeData(for: res, toFile: src, options: opts)
+            defer { try? FileManager.default.removeItem(at: src) }
+
+            let out = tmp.appendingPathComponent(UUID().uuidString).appendingPathExtension("heic")
+            guard let source = CGImageSourceCreateWithURL(src as CFURL, nil),
+                  let dest = CGImageDestinationCreateWithURL(out as CFURL, UTType.heic.identifier as CFString, 1, nil) else {
+                continue
+            }
+            let props: [CFString: Any] = [kCGImageDestinationLossyCompressionQuality: quality]
+            CGImageDestinationAddImageFromSource(dest, source, 0, props as CFDictionary)
+            guard CGImageDestinationFinalize(dest) else { continue }
+
+            let oldSize = (try? FileManager.default.attributesOfItem(atPath: src.path)[.size] as? NSNumber)?.int64Value ?? 0
+            let newSize = (try? FileManager.default.attributesOfItem(atPath: out.path)[.size] as? NSNumber)?.int64Value ?? 0
+            if newSize > 0 && newSize < oldSize {
+                prepared.append((asset, out, oldSize - newSize))
+            } else {
+                try? FileManager.default.removeItem(at: out)
+            }
+        }
+        guard !prepared.isEmpty else { return (0, 0) }
+        let snapshot = prepared
+
+        do {
+            try await PHPhotoLibrary.shared().performChanges {
+                let move = PHAssetResourceCreationOptions()
+                move.shouldMoveFile = true
+                for (original, url, _) in snapshot {
+                    let req = PHAssetCreationRequest.forAsset()
+                    req.addResource(with: .photo, fileURL: url, options: move)
+                    req.creationDate = original.creationDate
+                    req.location = original.location
+                    req.isFavorite = original.isFavorite
+                }
+                PHAssetChangeRequest.deleteAssets(snapshot.map { $0.0 } as NSArray)
+            }
+        } catch {
+            snapshot.forEach { try? FileManager.default.removeItem(at: $0.1) }
+            throw error
+        }
+        return (snapshot.count, snapshot.reduce(Int64(0)) { $0 + $1.2 })
+    }
+
     /// Lưu video đã nén vào thư viện (giữ ngày, vị trí, yêu thích) và tuỳ chọn xoá bản gốc.
     static func saveVideo(_ url: URL, like original: PHAsset, deleteOriginal: Bool) async throws {
         try await PHPhotoLibrary.shared().performChanges {
@@ -72,7 +138,7 @@ enum PhotoActions {
 }
 
 enum CompressionLevel: String, CaseIterable, Identifiable {
-    case light, balanced, strong
+    case original, light, balanced, strong
 
     var id: String { rawValue }
     var title: String { L("compress_\(rawValue)") }
@@ -80,6 +146,7 @@ enum CompressionLevel: String, CaseIterable, Identifiable {
 
     var preset: String {
         switch self {
+        case .original: return AVAssetExportPresetHEVCHighestQuality
         case .light: return AVAssetExportPresetHEVC1920x1080
         case .balanced: return AVAssetExportPreset1280x720
         case .strong: return AVAssetExportPreset960x540
@@ -89,13 +156,15 @@ enum CompressionLevel: String, CaseIterable, Identifiable {
     /// Bitrate ước tính (bit/giây) để dự báo dung lượng mà không cần tải video
     var estimatedBitrate: Double {
         switch self {
-        case .light: return 7_000_000
+        case .original, .light: return 7_000_000
         case .balanced: return 4_500_000
         case .strong: return 2_500_000
         }
     }
 
     func estimate(for item: MediaItem) -> Int64 {
+        // Giữ độ phân giải: HEVC thường nhẹ hơn H.264 khoảng 40–50%
+        if self == .original { return item.bytes * 55 / 100 }
         let est = Int64(item.asset.duration * (estimatedBitrate + 128_000) / 8)
         return min(est, item.bytes)
     }

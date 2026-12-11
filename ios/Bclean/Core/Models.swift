@@ -2,7 +2,7 @@ import Photos
 import SwiftUI
 
 enum CleanCategory: String, CaseIterable, Identifiable, Hashable {
-    case duplicates, similar, screenshots, blurry, videos, livePhotos
+    case duplicates, similar, screenshots, blurry, videos, livePhotos, heic
 
     var id: String { rawValue }
     var title: String { L("cat_\(rawValue)") }
@@ -17,6 +17,7 @@ enum CleanCategory: String, CaseIterable, Identifiable, Hashable {
         case .blurry: return "camera.filters"
         case .videos: return "film.stack"
         case .livePhotos: return "livephoto"
+        case .heic: return "arrow.down.circle"
         }
     }
 
@@ -28,6 +29,7 @@ enum CleanCategory: String, CaseIterable, Identifiable, Hashable {
         case .blurry: return .gray
         case .videos: return .pink
         case .livePhotos: return .teal
+        case .heic: return .indigo
         }
     }
 }
@@ -41,19 +43,22 @@ struct MediaItem: Identifiable, Hashable {
     let liveBytes: Int64
     /// Độ nét (phương sai Laplacian). -1 = chưa đo được
     let sharpness: Double
+    /// Ảnh gốc là JPEG/PNG → có thể chuyển sang HEIC cho nhẹ
+    let convertible: Bool
 
-    init(asset: PHAsset, bytes: Int64, liveBytes: Int64 = 0, sharpness: Double = -1) {
+    init(asset: PHAsset, bytes: Int64, liveBytes: Int64 = 0, sharpness: Double = -1, convertible: Bool = false) {
         self.id = asset.localIdentifier
         self.asset = asset
         self.bytes = bytes
         self.liveBytes = liveBytes
         self.sharpness = sharpness
+        self.convertible = convertible
     }
 
     /// Tạo nhanh từ PHAsset (đọc dung lượng đồng bộ — chỉ dùng cho vài trăm mục)
     static func from(_ asset: PHAsset) -> MediaItem {
         let s = AssetSizeReader.sizes(for: asset)
-        return MediaItem(asset: asset, bytes: s.total, liveBytes: s.liveVideo)
+        return MediaItem(asset: asset, bytes: s.total, liveBytes: s.liveVideo, convertible: s.convertible)
     }
 
     var isVideo: Bool { asset.mediaType == .video }
@@ -96,6 +101,7 @@ struct ScanResult {
     var blurry: [MediaItem] = []
     var videos: [MediaItem] = []
     var livePhotos: [MediaItem] = []
+    var heic: [MediaItem] = []
     var totalPhotos = 0
     var totalVideos = 0
     var libraryBytes: Int64 = 0
@@ -117,6 +123,7 @@ struct ScanResult {
         case .blurry: return blurry
         case .videos: return videos
         case .livePhotos: return livePhotos
+        case .heic: return heic
         }
     }
 
@@ -133,6 +140,7 @@ struct ScanResult {
         switch c {
         case .duplicates, .similar: return groups(for: c).reduce(0) { $0 + $1.reclaimableBytes }
         case .livePhotos: return livePhotos.reduce(0) { $0 + $1.liveBytes }
+        case .heic: return heic.reduce(0) { $0 + $1.bytes } * Int64(AppConfig.heicSavingPercent) / 100
         case .videos: return videos.filter { $0.bytes >= AppConfig.largeVideoBytes }.reduce(0) { $0 + $1.bytes }
         default: return items(for: c).reduce(0) { $0 + $1.bytes }
         }
@@ -160,6 +168,7 @@ struct ScanResult {
         blurry.removeAll { ids.contains($0.id) }
         videos.removeAll { ids.contains($0.id) }
         livePhotos.removeAll { ids.contains($0.id) }
+        heic.removeAll { ids.contains($0.id) }
     }
 }
 
@@ -195,14 +204,20 @@ struct DeviceStorage {
 
 enum AssetSizeReader {
     /// Đọc dung lượng thật từ PHAssetResource (không tải file về).
-    static func sizes(for asset: PHAsset) -> (total: Int64, liveVideo: Int64) {
+    static func sizes(for asset: PHAsset) -> (total: Int64, liveVideo: Int64, convertible: Bool) {
         var total: Int64 = 0
         var live: Int64 = 0
+        var mainType: String?
+        var hasFullSize = false
         for r in PHAssetResource.assetResources(for: asset) {
             let size = (r.value(forKey: "fileSize") as? NSNumber)?.int64Value ?? 0
             total += size
             if r.type == .pairedVideo || r.type == .fullSizePairedVideo { live += size }
+            if r.type == .fullSizePhoto { mainType = r.uniformTypeIdentifier; hasFullSize = true }
+            if r.type == .photo && !hasFullSize { mainType = r.uniformTypeIdentifier }
         }
-        return (total, live)
+        let convertible = asset.mediaType == .image
+            && (mainType == "public.jpeg" || mainType == "public.png")
+        return (total, live, convertible)
     }
 }

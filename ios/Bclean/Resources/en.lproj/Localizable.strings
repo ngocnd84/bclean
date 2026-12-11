@@ -5,6 +5,8 @@
 "cat_count_%d_%@" = "%ld items · %@";
 "cat_duplicates" = "Duplicates";
 "cat_duplicates_sub" = "Identical copies (saved or downloaded more than once).";
+"cat_heic" = "JPEG/PNG to HEIC";
+"cat_heic_sub" = "JPEG/PNG photos (saved from chat apps, screenshots…) look the same as HEIC but are about 40–50% smaller. New photos keep date, location and favorite, but leave their albums.";
 "cat_livePhotos" = "Live Photos";
 "cat_livePhotos_sub" = "Convert Live Photos to stills to drop the attached video — the photo stays.";
 "cat_screenshots" = "Screenshots";
@@ -24,12 +26,15 @@
 "compress_light_detail" = "Full HD (HEVC) — barely noticeable.";
 "compress_not_smaller" = "This video is already optimized. Try a stronger level.";
 "compress_now" = "Compress now";
+"compress_original" = "Original";
+"compress_original_detail" = "Keeps resolution, re-encodes to HEVC — best for older or downloaded videos.";
 "compress_strong" = "Strong";
 "compress_strong_detail" = "540p — maximum savings for rarely watched clips.";
 "compress_title" = "Compress video";
 "compressing" = "Compressing…";
 "contact_support" = "Contact support";
 "continue" = "Continue";
+"convert_heic_%@" = "Convert to HEIC · save ~%@";
 "convert_still_%@" = "Convert to still · save %@";
 "delete_count_%d" = "Delete %ld items";
 "delete_n_%d_%@" = "Delete %ld · %@";
@@ -39,6 +44,8 @@
 "done" = "Done";
 "done_converted_%d_%@" = "Converted %ld Live Photos to stills, saved %@.";
 "done_deleted_%d_%@" = "Deleted %ld items, freed %@.";
+"done_heic_%d_%@" = "Converted %ld photos to HEIC, saved %@.";
+"done_hidden_%d" = "Moved %ld items to the iOS \"Hidden\" album. Find them in Photos > Albums > Hidden.";
 "done_recently_deleted_tip" = "Note: iOS keeps deleted items in \"Recently Deleted\" for 30 days. To get the space now, open Photos > Albums > Recently Deleted > Select > Delete All.";
 "done_title" = "Done!";
 "empty_body" = "Nothing found in this category.";
@@ -53,6 +60,8 @@
 "get_started" = "Get started";
 "group_header_%d_%@" = "%ld photos · %@";
 "group_hint" = "The photo marked \"Best\" is kept.";
+"heic_nothing_smaller" = "These photos are already optimized; HEIC wouldn't be smaller.";
+"hide_selected" = "Hide selected (Hidden album)";
 "limited_body" = "Choose \"Full Access\" in Settings to find all duplicates and heavy videos.";
 "limited_title" = "Bclean can only see part of your library";
 "marked_%d" = "%ld marked";
@@ -87,6 +96,8 @@
 "pro_banner_title" = "Upgrade to Bclean Pro";
 "pw_continue" = "Continue";
 "pw_feat_compress" = "Unlimited video compression";
+"pw_feat_family" = "Share with your family (Family Sharing, up to 6 people)";
+"pw_feat_heic" = "Convert JPEG/PNG to HEIC, ~40% smaller";
 "pw_feat_live" = "Batch Live Photo conversion";
 "pw_feat_private" = "No ads, no tracking";
 "pw_feat_support" = "Support an independent team";
@@ -100,6 +111,8 @@
 "quota_remaining_%d" = "You have %ld free deletes left today. Select fewer or go Pro.";
 "quota_used_up" = "You've used today's free deletes. Come back tomorrow or go Pro.";
 "rate_app" = "Rate Bclean";
+"redeem_code" = "Have an offer code? Redeem it";
+"redeem_code_settings" = "Redeem offer code";
 "rescan" = "Rescan library";
 "reset_cache" = "Clear analysis cache";
 "reset_cache_confirm" = "Bclean will re-analyze all photos (takes a few minutes). No photos are deleted.";

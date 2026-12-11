@@ -7,14 +7,21 @@ final class DeletionFlow: ObservableObject {
     @Published var showPaywall = false
     @Published var paywallReason: String?
     @Published var success: String?
+    @Published var showTrashTip = true
     @Published var error: String?
 
-    func handle(_ outcome: DeleteOutcome, converted: Bool = false) {
+    enum Kind { case deleted, live, heic, hidden }
+
+    func handle(_ outcome: DeleteOutcome, kind: Kind = .deleted) {
         switch outcome {
         case .done(let count, let bytes):
-            success = converted
-                ? L("done_converted_%d_%@", count, Fmt.bytes(bytes))
-                : L("done_deleted_%d_%@", count, Fmt.bytes(bytes))
+            showTrashTip = kind != .hidden
+            switch kind {
+            case .deleted: success = L("done_deleted_%d_%@", count, Fmt.bytes(bytes))
+            case .live: success = L("done_converted_%d_%@", count, Fmt.bytes(bytes))
+            case .heic: success = L("done_heic_%d_%@", count, Fmt.bytes(bytes))
+            case .hidden: success = L("done_hidden_%d", count)
+            }
         case .needsPro(let remaining):
             paywallReason = remaining > 0
                 ? L("quota_remaining_%d", remaining)
@@ -41,7 +48,25 @@ final class DeletionFlow: ObservableObject {
         isWorking = true
         defer { isWorking = false }
         let outcome = await library.convertLive(items, isPro: isPro)
-        handle(outcome, converted: true)
+        handle(outcome, kind: .live)
+        if case .done = outcome { return true }
+        return false
+    }
+
+    func convertHEIC(_ items: [MediaItem], library: LibraryStore, isPro: Bool) async -> Bool {
+        isWorking = true
+        defer { isWorking = false }
+        let outcome = await library.convertHEIC(items, isPro: isPro)
+        handle(outcome, kind: .heic)
+        if case .done = outcome { return true }
+        return false
+    }
+
+    func hide(_ items: [MediaItem], library: LibraryStore) async -> Bool {
+        isWorking = true
+        defer { isWorking = false }
+        let outcome = await library.hide(items)
+        handle(outcome, kind: .hidden)
         if case .done = outcome { return true }
         return false
     }
@@ -71,7 +96,7 @@ private struct DeletionFlowModifier: ViewModifier {
                 set: { if !$0 { flow.success = nil } })) {
                 Button(L("ok"), role: .cancel) {}
             } message: {
-                Text((flow.success ?? "") + "\n\n" + L("done_recently_deleted_tip"))
+                Text((flow.success ?? "") + (flow.showTrashTip ? "\n\n" + L("done_recently_deleted_tip") : ""))
             }
             .alert(L("error_title"), isPresented: Binding(
                 get: { flow.error != nil },

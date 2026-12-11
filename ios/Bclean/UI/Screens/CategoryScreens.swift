@@ -84,6 +84,13 @@ struct MediaGridView: View {
                     Button(selected.count == list.count ? L("deselect_all") : L("select_all")) {
                         selected = selected.count == list.count ? [] : Set(list.map(\.id))
                     }
+                    if !selected.isEmpty {
+                        Button {
+                            hide(selectedItems)
+                        } label: {
+                            Label(L("hide_selected"), systemImage: "eye.slash")
+                        }
+                    }
                 } label: { Image(systemName: "ellipsis.circle") }
             }
         }
@@ -97,6 +104,14 @@ struct MediaGridView: View {
 
     private func bottomBar(_ chosen: [MediaItem]) -> SelectionBar {
         let bytes = chosen.reduce(Int64(0)) { $0 + $1.bytes }
+        if category == .heic {
+            let est = bytes * Int64(AppConfig.heicSavingPercent) / 100
+            return SelectionBar(count: chosen.count,
+                                bytes: bytes,
+                                secondaryTitle: L("convert_heic_%@", Fmt.bytes(est)),
+                                secondaryAction: { convertHEIC(chosen) },
+                                onDelete: { delete(chosen) })
+        }
         guard category == .livePhotos else {
             return SelectionBar(count: chosen.count, bytes: bytes, onDelete: { delete(chosen) })
         }
@@ -115,6 +130,18 @@ struct MediaGridView: View {
     private func delete(_ chosen: [MediaItem]) {
         Task {
             if await flow.delete(chosen, library: library, isPro: store.isPro) { selected.removeAll() }
+        }
+    }
+
+    private func convertHEIC(_ chosen: [MediaItem]) {
+        Task {
+            if await flow.convertHEIC(chosen, library: library, isPro: store.isPro) { selected.removeAll() }
+        }
+    }
+
+    private func hide(_ chosen: [MediaItem]) {
+        Task {
+            if await flow.hide(chosen, library: library) { selected.removeAll() }
         }
     }
 

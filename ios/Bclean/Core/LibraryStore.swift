@@ -132,6 +132,40 @@ final class LibraryStore: ObservableObject {
         }
     }
 
+    /// JPEG/PNG → HEIC (tính vào hạn mức xoá miễn phí vì xoá bản gốc)
+    func convertHEIC(_ items: [MediaItem], isPro: Bool) async -> DeleteOutcome {
+        guard !items.isEmpty else { return .cancelled }
+        if !isPro && !FreeQuota.deletes.canUse(items.count) {
+            return .needsPro(remaining: FreeQuota.deletes.remaining)
+        }
+        do {
+            let r = try await PhotoActions.convertToHEIC(items.map(\.asset), quality: AppConfig.heicQuality)
+            guard r.count > 0 else { return .failed(L("heic_nothing_smaller")) }
+            if !isPro { FreeQuota.deletes.consume(r.count) }
+            result.remove(ids: Set(items.map(\.id)))
+            Stats.add(bytes: r.saved, items: 0)
+            Analytics.log("heic_converted", ["count": r.count, "mb": r.saved / 1_048_576])
+            return .done(count: r.count, bytes: r.saved)
+        } catch {
+            if PhotoActions.isUserCancel(error) { return .cancelled }
+            return .failed(error.localizedDescription)
+        }
+    }
+
+    /// Ẩn vào album "Bị ẩn" của iOS — miễn phí, không tính hạn mức
+    func hide(_ items: [MediaItem]) async -> DeleteOutcome {
+        guard !items.isEmpty else { return .cancelled }
+        do {
+            try await PhotoActions.hide(items.map(\.asset))
+            result.remove(ids: Set(items.map(\.id)))
+            Analytics.log("hidden", ["count": items.count])
+            return .done(count: items.count, bytes: 0)
+        } catch {
+            if PhotoActions.isUserCancel(error) { return .cancelled }
+            return .failed(error.localizedDescription)
+        }
+    }
+
     // MARK: - Nén video
 
     func compress(_ item: MediaItem,

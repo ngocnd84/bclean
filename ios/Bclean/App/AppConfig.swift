@@ -6,7 +6,8 @@ enum AppConfig {
     static let weeklyID = "vn.bentic.bclean.weekly"
     static let yearlyID = "vn.bentic.bclean.yearly"
     static let lifetimeID = "vn.bentic.bclean.lifetime"
-    static let productOrder = [yearlyID, weeklyID, lifetimeID]
+    /// Thứ tự hiển thị trên paywall — Trọn đời lên đầu vì đây là gói bán bằng voucher (mã ưu đãi)
+    static let productOrder = [lifetimeID, yearlyID, weeklyID]
 
     // MARK: - Gói miễn phí (mô hình "freemium hào phóng")
     /// Số ảnh/video được xoá miễn phí mỗi ngày
@@ -27,6 +28,10 @@ enum AppConfig {
     static let blurThreshold: Double = 60
     /// Video từ bao nhiêu MB thì coi là "video nặng"
     static let largeVideoBytes: Int64 = 50 * 1024 * 1024
+    /// JPEG/PNG → HEIC thường nhẹ hơn khoảng 40–50% (dùng để ước tính)
+    static let heicSavingPercent = 45
+    /// Chất lượng HEIC khi chuyển (0…1)
+    static let heicQuality: Double = 0.8
 
     // MARK: - Pháp lý & hỗ trợ (thay bằng domain thật trước khi nộp App Store)
     static let termsURL = URL(string: "https://bclean.vn/terms")!

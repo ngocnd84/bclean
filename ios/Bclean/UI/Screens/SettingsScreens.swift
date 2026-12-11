@@ -7,6 +7,7 @@ struct SettingsView: View {
     @Environment(\.openURL) private var openURL
     @State private var showPaywall = false
     @State private var confirmReset = false
+    @State private var showRedeem = false
 
     private var version: String {
         let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
@@ -26,6 +27,12 @@ struct SettingsView: View {
                         }
                         LabeledContent(L("free_deletes_left"), value: "\(FreeQuota.deletes.remaining)/\(FreeQuota.deletes.limit)")
                         LabeledContent(L("free_compress_left"), value: "\(FreeQuota.compress.remaining)/\(FreeQuota.compress.limit)")
+                    }
+                    Button {
+                        showRedeem = true
+                        Analytics.log("redeem_open", ["source": "settings"])
+                    } label: {
+                        Label(L("redeem_code_settings"), systemImage: "ticket")
                     }
                     Button(L("restore_purchases")) { Task { await store.restore() } }
                 }
@@ -79,6 +86,9 @@ struct SettingsView: View {
             }
             .navigationTitle(L("tab_settings"))
             .sheet(isPresented: $showPaywall) { PaywallView(reason: nil) }
+            .offerCodeRedemption(isPresented: $showRedeem) { _ in
+                Task { await store.refreshEntitlements() }
+            }
             .confirmationDialog(L("reset_cache_confirm"), isPresented: $confirmReset, titleVisibility: .visible) {
                 Button(L("reset_cache"), role: .destructive) {
                     library.resetCache()
@@ -142,10 +152,12 @@ struct PaywallView: View {
     @EnvironmentObject var store: StoreManager
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
-    @State private var selectedID = AppConfig.yearlyID
+    @State private var selectedID = AppConfig.lifetimeID
     @State private var purchasing = false
+    @State private var showRedeem = false
 
-    private let features = ["pw_feat_unlimited", "pw_feat_compress", "pw_feat_live", "pw_feat_private", "pw_feat_support"]
+    private let features = ["pw_feat_unlimited", "pw_feat_family", "pw_feat_heic", "pw_feat_compress",
+                            "pw_feat_live", "pw_feat_private"]
 
     var body: some View {
         NavigationStack {
@@ -201,6 +213,14 @@ struct PaywallView: View {
                     .buttonStyle(.borderedProminent)
                     .disabled(purchasing || store.product(selectedID) == nil)
 
+                    Button {
+                        showRedeem = true
+                        Analytics.log("redeem_open", ["source": "paywall"])
+                    } label: {
+                        Label(L("redeem_code"), systemImage: "ticket.fill")
+                            .font(.subheadline.weight(.semibold))
+                    }
+
                     HStack(spacing: 16) {
                         Button(L("restore_purchases")) { Task { await store.restore(); if store.isPro { dismiss() } } }
                         Button(L("terms_of_use")) { openURL(AppConfig.termsURL) }
@@ -219,6 +239,15 @@ struct PaywallView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button { dismiss() } label: { Image(systemName: "xmark").foregroundStyle(.secondary) }
                         .accessibilityLabel(L("close"))
+                }
+            }
+            .offerCodeRedemption(isPresented: $showRedeem) { _ in
+                Task {
+                    await store.refreshEntitlements()
+                    if store.isPro {
+                        Analytics.log("redeem_success")
+                        dismiss()
+                    }
                 }
             }
         }
