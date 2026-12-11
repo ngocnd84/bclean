@@ -1,7 +1,7 @@
 name: Đồng bộ sang GitLab
 
 # Mỗi lần đẩy code lên GitHub, tự đẩy bản sao sang GitLab của công ty.
-# Cần secret GITLAB_TOKEN (Project Access Token, quyền write_repository, vai trò Maintainer).
+# Cần secret GITLAB_TOKEN: Personal Access Token GitLab (scope write_repository) — xem docs/PHAT-HANH.md mục 0.
 on:
   push:
     branches: [main]
@@ -25,5 +25,5 @@ jobs:
             exit 0
           fi
           git remote add gitlab "https://oauth2:${TOKEN}@gitlab.com/bentic-joint-stock-company-group/bclean.git"
-          git push --force gitlab HEAD:main
-          git push --force gitlab --tags
+          git push gitlab HEAD:main
+          git push gitlab --tags

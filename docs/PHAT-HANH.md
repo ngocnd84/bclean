@@ -18,7 +18,11 @@ Giá đã chốt (11/12/2026):
 
 - GitHub: `github.com/ngocnd84/bclean` — nơi chạy build tự động (GitHub Actions).
 - GitLab: `gitlab.com/bentic-joint-stock-company-group/bclean` — bản lưu của công ty.
-- Đồng bộ tự động GitHub → GitLab: vào GitLab project → **Settings → Access tokens** → tạo token vai trò *Maintainer*, quyền `write_repository` → copy → GitHub repo → **Settings → Secrets and variables → Actions → New secret** tên `GITLAB_TOKEN`. Từ đó mỗi lần đẩy code lên GitHub, workflow "Đồng bộ sang GitLab" tự đẩy sang.
+- Đồng bộ tự động GitHub → GitLab (làm 1 lần):
+  1. gitlab.com → ảnh đại diện → **Edit profile → Access tokens → Add new token**: tên `bclean-mirror`, hạn 1 năm, chỉ tick **write_repository** → Create → copy token.
+  2. github.com/ngocnd84/bclean → **Settings → Secrets and variables → Actions → New repository secret**: Name `GITLAB_TOKEN`, Secret = token vừa copy.
+  3. GitHub → **Actions → "Đồng bộ sang GitLab" → Run workflow**. Từ đó mỗi lần đẩy code lên GitHub, bản sao tự sang GitLab.
+  - Token cá nhân hết hạn sau 1 năm → tạo lại và cập nhật secret.
 
 ## 1. Website chính sách (bắt buộc với cả 2 store)
 
