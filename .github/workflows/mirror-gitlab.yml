@@ -1,0 +1,29 @@
+name: Đồng bộ sang GitLab
+
+# Mỗi lần đẩy code lên GitHub, tự đẩy bản sao sang GitLab của công ty.
+# Cần secret GITLAB_TOKEN (Project Access Token, quyền write_repository, vai trò Maintainer).
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Push to gitlab.com/bentic-joint-stock-company-group/bclean
+        env:
+          TOKEN: ${{ secrets.GITLAB_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::warning::Chưa có secret GITLAB_TOKEN — bỏ qua đồng bộ GitLab"
+            exit 0
+          fi
+          git remote add gitlab "https://oauth2:${TOKEN}@gitlab.com/bentic-joint-stock-company-group/bclean.git"
+          git push --force gitlab HEAD:main
+          git push --force gitlab --tags

@@ -2,7 +2,6 @@
 <resources>
     <string name="app_name">Bclean</string>
     <string name="best">Best</string>
-    <string name="billing_coming_soon">Test build: Google Play billing will be enabled at launch. Turn on \"Simulate Pro\" in Settings to try Pro features.</string>
     <string name="can_free">You can free up</string>
     <string name="cat_blurry">Blurry photos</string>
     <string name="cat_blurry_sub">Shaky or out-of-focus shots. Please review before deleting.</string>
@@ -62,6 +61,7 @@
     <string name="open_settings">Open Settings</string>
     <string name="original">Original: %1$s</string>
     <string name="period_lifetime">one-time</string>
+    <string name="period_month">/ month</string>
     <string name="period_week">/ week</string>
     <string name="period_year">/ year</string>
     <string name="perm_allow">Allow photos &amp; videos access</string>
@@ -77,12 +77,15 @@
     <string name="pro_active">You have Bclean Pro</string>
     <string name="pro_banner_body">%1$d free deletes left today. Pro: unlimited.</string>
     <string name="pro_banner_title">Upgrade to Bclean Pro</string>
+    <string name="purchase_failed">Payment failed: %1$s</string>
+    <string name="purchase_pending">Payment is pending. Pro unlocks as soon as Google Play confirms it.</string>
     <string name="pw_continue">Continue</string>
     <string name="pw_feat_compress">Unlimited video compression</string>
     <string name="pw_feat_private">No ads, no tracking</string>
     <string name="pw_feat_support">Support an independent team</string>
     <string name="pw_feat_unlimited">Unlimited deletes every day</string>
     <string name="pw_legal_android">Billed through Google Play. Subscriptions renew automatically; cancel anytime in Google Play &gt; Payments &amp; subscriptions. Lifetime is a one-time purchase.</string>
+    <string name="pw_no_products">Couldn\'t load plans. Check your connection and try again.</string>
     <string name="pw_title">Unlimited cleaning with Bclean Pro</string>
     <string name="quota_compress_used_up">You\'ve used today\'s free video compressions.</string>
     <string name="quota_remaining">You have %1$d free deletes left today. Select fewer or go Pro.</string>
@@ -90,6 +93,8 @@
     <string name="rate_app">Rate Bclean</string>
     <string name="rescan">Rescan library</string>
     <string name="reset_cache">Clear analysis cache</string>
+    <string name="restore_purchases">Restore purchases</string>
+    <string name="retry">Retry</string>
     <string name="review_delete">Review &amp; delete %1$d</string>
     <string name="review_hint">Tap a photo to keep it (remove from the delete list).</string>
     <string name="review_title">Review</string>
@@ -111,6 +116,7 @@
     <string name="stats_freed">Bclean has freed %1$s for you (%2$d items)</string>
     <string name="storage_free">%1$s free</string>
     <string name="storage_used">%1$s of %2$s used</string>
+    <string name="store_nothing_to_restore">No purchases found to restore.</string>
     <string name="swipe_empty_body">No photos or videos to swipe.</string>
     <string name="swipe_empty_title">Library is empty</string>
     <string name="swipe_finished_body">%1$d items are waiting to be deleted. Tap below to review.</string>
@@ -138,6 +144,7 @@
     <string name="tip_zalo_title">Clean Zalo / Messenger data</string>
     <string name="tips_footer">Android doesn\'t let regular apps clear other apps\' cache. Bclean doesn\'t promise to \"boost\" or \"cool down\" your phone — it only cleans what can truly be cleaned.</string>
     <string name="tips_title">Storage tips</string>
+    <string name="trial_days">%1$d-day free trial</string>
     <string name="upgrade_pro">Upgrade to Bclean Pro</string>
     <string name="used">used</string>
     <string name="version">Version</string>

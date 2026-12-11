@@ -4,15 +4,29 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// Ký bản phát hành (AAB cho Google Play) — chỉ bật khi CI có đủ secrets, xem docs/PHAT-HANH.md
+val releaseKeystore: String? = System.getenv("BCLEAN_KEYSTORE")
+
 android {
     namespace = "vn.bentic.bclean"
     compileSdk = 35
+
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("BCLEAN_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("BCLEAN_KEY_ALIAS")
+                keyPassword = System.getenv("BCLEAN_KEY_PASSWORD")
+            }
+        }
+    }
 
     defaultConfig {
         applicationId = "vn.bentic.bclean"
         minSdk = 30            // Android 11+ (cần MediaStore.createDeleteRequest)
         targetSdk = 35
-        versionCode = 1
+        versionCode = (System.getenv("BCLEAN_VERSION_CODE") ?: "1").toInt()
         versionName = "1.0.0"
     }
 
@@ -26,6 +40,7 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
         release {
+            if (releaseKeystore != null) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -62,6 +77,8 @@ dependencies {
     implementation("androidx.media3:media3-transformer:1.4.1")
     implementation("androidx.media3:media3-effect:1.4.1")
     implementation("androidx.media3:media3-common:1.4.1")
+
+    implementation("com.android.billingclient:billing:8.3.0")
 
     testImplementation("junit:junit:4.13.2")
 }

@@ -887,6 +887,8 @@ fun SettingsScreen(vm: AppViewModel, state: UiState, navigate: (Route) -> Unit) 
             HorizontalDivider()
         }
         item {
+            ListItem(modifier = Modifier.clickable { vm.restorePurchases() },
+                headlineContent = { Text(stringResource(R.string.restore_purchases)) })
             ListItem(modifier = Modifier.clickable { navigate(Route.Tips) },
                 headlineContent = { Text(stringResource(R.string.tips_title)) },
                 leadingContent = { Icon(Icons.Filled.Lightbulb, null) })
@@ -953,12 +955,8 @@ fun TipsScreen(onBack: () -> Unit) {
 
 @Composable
 fun PaywallDialog(vm: AppViewModel, state: UiState) {
-    val plans = listOf(
-        Triple(R.string.plan_yearly, "499.000đ", R.string.period_year),
-        Triple(R.string.plan_weekly, "79.000đ", R.string.period_week),
-        Triple(R.string.plan_lifetime, "799.000đ", R.string.period_lifetime),
-    )
-    var selected by remember { mutableIntStateOf(0) }
+    val context = LocalContext.current
+    var selected by remember { mutableStateOf(BillingManagerIds.LIFETIME) }
     val features = listOf(R.string.pw_feat_unlimited, R.string.pw_feat_compress, R.string.pw_feat_private, R.string.pw_feat_support)
     Dialog(onDismissRequest = vm::dismissPaywall, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Scaffold { pad ->
@@ -989,36 +987,78 @@ fun PaywallDialog(vm: AppViewModel, state: UiState) {
                         Text(stringResource(f))
                     }
                 }
-                itemsIndexed(plans) { i, (title, price, period) ->
+                if (state.plans.isEmpty()) {
+                    item {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(stringResource(R.string.pw_no_products), textAlign = TextAlign.Center,
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            TextButton(onClick = vm::reloadPlans) { Text(stringResource(R.string.retry)) }
+                        }
+                    }
+                }
+                items(state.plans, key = { it.productId }) { plan ->
+                    val isSel = plan.productId == selected
                     Card(
-                        Modifier.fillMaxWidth().clickable { selected = i },
+                        Modifier.fillMaxWidth().clickable { selected = plan.productId },
                         shape = RoundedCornerShape(14.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = if (selected == i) BColors.teal.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant
+                            containerColor = if (isSel) BColors.teal.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant
                         ),
                     ) {
                         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(stringResource(title), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            Column(Modifier.weight(1f)) {
+                                Text(stringResource(planTitle(plan.productId)), fontWeight = FontWeight.Bold)
+                                plan.freeTrialDays?.let {
+                                    Text(stringResource(R.string.trial_days, it), color = BColors.teal, style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
                             Column(horizontalAlignment = Alignment.End) {
-                                Text(price, fontWeight = FontWeight.Bold)
-                                Text(stringResource(period), style = MaterialTheme.typography.bodySmall)
+                                Text(plan.formattedPrice, fontWeight = FontWeight.Bold)
+                                Text(stringResource(periodLabel(plan.billingPeriod)), style = MaterialTheme.typography.bodySmall)
                             }
                         }
                     }
                 }
                 item {
-                    PrimaryButton(stringResource(R.string.pw_continue), onClick = {
-                        Analytics.log("purchase_tap", mapOf("plan" to selected))
-                        vm.dismissPaywall()
-                        vm.toast(vm.getApplication<android.app.Application>().getString(R.string.billing_coming_soon))
-                    })
+                    PrimaryButton(
+                        stringResource(R.string.pw_continue),
+                        enabled = state.plans.any { it.productId == selected } && !state.purchasing,
+                        onClick = { context.findActivity()?.let { vm.purchase(it, selected) } },
+                    )
+                    TextButton(onClick = vm::restorePurchases) { Text(stringResource(R.string.restore_purchases)) }
                     Text(stringResource(R.string.pw_legal_android), style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(top = 10.dp))
+                        modifier = Modifier.padding(top = 6.dp))
                 }
             }
         }
     }
+}
+
+private object BillingManagerIds {
+    const val LIFETIME = vn.bentic.bclean.core.BillingManager.LIFETIME
+}
+
+private fun planTitle(id: String) = when (id) {
+    vn.bentic.bclean.core.BillingManager.LIFETIME -> R.string.plan_lifetime
+    vn.bentic.bclean.core.BillingManager.YEARLY -> R.string.plan_yearly
+    else -> R.string.plan_weekly
+}
+
+private fun periodLabel(iso: String?) = when {
+    iso == null -> R.string.period_lifetime
+    iso.endsWith("Y") -> R.string.period_year
+    iso.endsWith("M") -> R.string.period_month
+    else -> R.string.period_week
+}
+
+fun android.content.Context.findActivity(): Activity? {
+    var c: android.content.Context? = this
+    while (c is android.content.ContextWrapper) {
+        if (c is Activity) return c
+        c = c.baseContext
+    }
+    return null
 }
 
 // endregion

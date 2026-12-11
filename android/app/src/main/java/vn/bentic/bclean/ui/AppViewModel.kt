@@ -1,6 +1,7 @@
 package vn.bentic.bclean.ui
 
 import android.Manifest
+import android.app.Activity
 import android.app.Application
 import android.content.Context
 import android.content.IntentSender
@@ -25,6 +26,9 @@ import vn.bentic.bclean.BuildConfig
 import vn.bentic.bclean.R
 import vn.bentic.bclean.core.AnalysisCache
 import vn.bentic.bclean.core.AppConfig
+import vn.bentic.bclean.core.BillingManager
+import vn.bentic.bclean.core.PlanInfo
+import vn.bentic.bclean.core.PurchaseEvent
 import vn.bentic.bclean.core.CompressionLevel
 import vn.bentic.bclean.core.FreeQuota
 import vn.bentic.bclean.core.Fmt
@@ -51,6 +55,8 @@ data class UiState(
     val deletedCount: Int = 0,
     val compressProgress: Float? = null,
     val compressResult: String? = null,
+    val plans: List<PlanInfo> = emptyList(),
+    val purchasing: Boolean = false,
 )
 
 /** Nhật ký sự kiện tối giản. Khi phát hành: thay bằng Firebase / TelemetryDeck. */
@@ -67,6 +73,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val compressQuota = FreeQuota(prefs, "quota_compress", AppConfig.FREE_COMPRESS_PER_DAY)
     private val scanner = MediaScanner(app)
     private val compressor = VideoCompressor(app)
+    private val billing = BillingManager(app)
 
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state.asStateFlow()
@@ -88,6 +95,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         refreshStorage()
         refreshPro()
         refreshStats()
+        billing.onEvent = ::onPurchaseEvent
+        billing.start()
+        viewModelScope.launch { billing.owned.collect { refreshPro() } }
+        viewModelScope.launch { billing.plans.collect { p -> _state.update { it.copy(plans = p) } } }
     }
 
     // region Quyền & thông tin máy
@@ -125,8 +136,45 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun refreshPro() {
-        _state.update { it.copy(isPro = debugPro) }
+        _state.update { it.copy(isPro = debugPro || billing.owned.value.isNotEmpty()) }
     }
+
+    // region Thanh toán Google Play
+
+    fun purchase(activity: Activity, productId: String) {
+        Analytics.log("purchase_start", mapOf("product" to productId))
+        if (!billing.launch(activity, productId)) {
+            billing.queryProducts()
+            toast(ctx.getString(R.string.pw_no_products))
+            return
+        }
+        _state.update { it.copy(purchasing = true) }
+    }
+
+    fun restorePurchases() {
+        billing.refreshPurchases { found ->
+            refreshPro()
+            toast(ctx.getString(if (found) R.string.pro_active else R.string.store_nothing_to_restore))
+        }
+    }
+
+    fun reloadPlans() = billing.queryProducts()
+
+    private fun onPurchaseEvent(e: PurchaseEvent) {
+        _state.update { it.copy(purchasing = false) }
+        when (e) {
+            PurchaseEvent.Success -> {
+                Analytics.log("purchase_success")
+                refreshPro()
+                _state.update { it.copy(showPaywall = false, paywallReason = null, message = ctx.getString(R.string.pro_active)) }
+            }
+            PurchaseEvent.Pending -> toast(ctx.getString(R.string.purchase_pending))
+            PurchaseEvent.Cancelled -> Unit
+            is PurchaseEvent.Failed -> toast(ctx.getString(R.string.purchase_failed, e.message))
+        }
+    }
+
+    // endregion
 
     private fun refreshStats() {
         _state.update {

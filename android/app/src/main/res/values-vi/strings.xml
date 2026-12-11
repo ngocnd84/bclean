@@ -2,7 +2,6 @@
 <resources>
     <string name="app_name">Bclean</string>
     <string name="best">Tốt nhất</string>
-    <string name="billing_coming_soon">Đây là bản thử nghiệm: thanh toán Google Play sẽ bật khi phát hành. Bật \"Giả lập đã mua Pro\" trong Cài đặt để thử tính năng Pro.</string>
     <string name="can_free">Có thể giải phóng</string>
     <string name="cat_blurry">Ảnh mờ</string>
     <string name="cat_blurry_sub">Ảnh bị nhoè, rung tay hoặc thiếu nét. Hãy xem lại trước khi xoá.</string>
@@ -62,6 +61,7 @@
     <string name="open_settings">Mở Cài đặt</string>
     <string name="original">Gốc: %1$s</string>
     <string name="period_lifetime">trả 1 lần</string>
+    <string name="period_month">/ tháng</string>
     <string name="period_week">/ tuần</string>
     <string name="period_year">/ năm</string>
     <string name="perm_allow">Cho phép truy cập Ảnh và video</string>
@@ -77,12 +77,15 @@
     <string name="pro_active">Bạn đang dùng Bclean Pro</string>
     <string name="pro_banner_body">Hôm nay còn %1$d lượt xoá miễn phí. Pro: không giới hạn.</string>
     <string name="pro_banner_title">Nâng cấp Bclean Pro</string>
+    <string name="purchase_failed">Thanh toán chưa thành công: %1$s</string>
+    <string name="purchase_pending">Giao dịch đang chờ xử lý. Pro sẽ được mở ngay khi Google Play xác nhận.</string>
     <string name="pw_continue">Tiếp tục</string>
     <string name="pw_feat_compress">Nén video không giới hạn</string>
     <string name="pw_feat_private">Không quảng cáo, không theo dõi</string>
     <string name="pw_feat_support">Ủng hộ đội ngũ phát triển tại Việt Nam</string>
     <string name="pw_feat_unlimited">Xoá ảnh, video không giới hạn mỗi ngày</string>
     <string name="pw_legal_android">Thanh toán qua Google Play. Gói đăng ký tự động gia hạn, huỷ bất kỳ lúc nào trong Google Play &gt; Thanh toán và gói thuê bao. Gói Trọn đời trả một lần.</string>
+    <string name="pw_no_products">Chưa tải được các gói. Kiểm tra kết nối mạng rồi thử lại.</string>
     <string name="pw_title">Dọn không giới hạn với Bclean Pro</string>
     <string name="quota_compress_used_up">Bạn đã dùng hết lượt nén video miễn phí hôm nay.</string>
     <string name="quota_remaining">Hôm nay bạn chỉ còn %1$d lượt xoá miễn phí. Bỏ bớt lựa chọn hoặc nâng cấp Pro.</string>
@@ -90,6 +93,8 @@
     <string name="rate_app">Đánh giá Bclean</string>
     <string name="rescan">Quét lại thư viện</string>
     <string name="reset_cache">Xoá bộ nhớ đệm phân tích</string>
+    <string name="restore_purchases">Khôi phục giao dịch</string>
+    <string name="retry">Thử lại</string>
     <string name="review_delete">Xem lại &amp; xoá %1$d mục</string>
     <string name="review_hint">Chạm vào ảnh để giữ lại (bỏ khỏi danh sách xoá).</string>
     <string name="review_title">Xem lại</string>
@@ -111,6 +116,7 @@
     <string name="stats_freed">Bclean đã giúp bạn giải phóng %1$s (%2$d ảnh/video)</string>
     <string name="storage_free">Còn trống %1$s</string>
     <string name="storage_used">Đã dùng %1$s / %2$s</string>
+    <string name="store_nothing_to_restore">Không tìm thấy giao dịch nào để khôi phục.</string>
     <string name="swipe_empty_body">Chưa có ảnh hoặc video để lướt.</string>
     <string name="swipe_empty_title">Thư viện trống</string>
     <string name="swipe_finished_body">Có %1$d mục đang chờ xoá. Bấm nút bên dưới để xem lại.</string>
@@ -138,6 +144,7 @@
     <string name="tip_zalo_title">Dọn dữ liệu Zalo, Messenger</string>
     <string name="tips_footer">Android không cho app thường xoá bộ nhớ đệm của app khác. Bclean không hứa \"tăng tốc\" hay \"làm mát máy\" — chỉ dọn những gì thật sự dọn được.</string>
     <string name="tips_title">Mẹo giải phóng dung lượng</string>
+    <string name="trial_days">Dùng thử miễn phí %1$d ngày</string>
     <string name="upgrade_pro">Nâng cấp Bclean Pro</string>
     <string name="used">đã dùng</string>
     <string name="version">Phiên bản</string>
