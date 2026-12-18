@@ -136,7 +136,14 @@
 "section_help" = "Help";
 "select" = "Select";
 "select_all" = "Select all";
+"smart_button" = "Clean";
+"smart_card_%d_%@" = "%ld duplicates & similar · %@ — the best shot is always kept";
+"smart_footer" = "The best photo in each group is always kept. iOS asks before deleting, and deleted items stay in \"Recently Deleted\" for 30 days.";
+"smart_old_screens" = "Screenshots older than 30 days";
+"smart_preview" = "Will be deleted";
 "smart_select" = "Smart select";
+"smart_title" = "Smart Clean";
+"smart_will_free" = "will be freed";
 "sort" = "Sort";
 "sort_largest" = "Largest";
 "sort_newest" = "Newest";

@@ -6,7 +6,7 @@ struct RootView: View {
 
     var body: some View {
         Group {
-            if !onboarded {
+            if !onboarded && !DebugLaunch.skipOnboarding {
                 OnboardingView { onboarded = true }
             } else if !library.hasAccess {
                 PermissionView()
@@ -20,16 +20,22 @@ struct RootView: View {
 }
 
 struct MainTabView: View {
+    @State private var tab = DebugLaunch.initialTab
+
     var body: some View {
-        TabView {
+        TabView(selection: $tab) {
             DashboardView()
                 .tabItem { Label(L("tab_clean"), systemImage: "sparkles") }
+                .tag(0)
             SwipeMonthsView()
                 .tabItem { Label(L("tab_swipe"), systemImage: "hand.draw") }
+                .tag(1)
             VideoListView()
                 .tabItem { Label(L("tab_videos"), systemImage: "film") }
+                .tag(2)
             SettingsView()
                 .tabItem { Label(L("tab_settings"), systemImage: "gearshape") }
+                .tag(3)
         }
     }
 }

@@ -227,6 +227,7 @@ struct SwipeSessionView: View {
 
     private func decide(delete: Bool) {
         guard !finished else { return }
+        UIImpactFeedbackGenerator(style: delete ? .medium : .light).impactOccurred()
         if delete { marked.append(assets[index]) }
         history.append(delete)
         withAnimation(.easeOut(duration: 0.18)) {

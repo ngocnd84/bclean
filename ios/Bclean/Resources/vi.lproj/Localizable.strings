@@ -136,7 +136,14 @@
 "section_help" = "Trợ giúp";
 "select" = "Chọn";
 "select_all" = "Chọn tất cả";
+"smart_button" = "Dọn";
+"smart_card_%d_%@" = "%ld ảnh trùng & gần giống · %@ — luôn giữ lại tấm đẹp nhất";
+"smart_footer" = "Ảnh tốt nhất trong mỗi nhóm luôn được giữ lại. iOS sẽ hỏi xác nhận trước khi xoá, ảnh đã xoá nằm trong \"Đã xoá gần đây\" 30 ngày.";
+"smart_old_screens" = "Ảnh chụp màn hình cũ hơn 30 ngày";
+"smart_preview" = "Sẽ xoá";
 "smart_select" = "Chọn thông minh";
+"smart_title" = "Dọn thông minh";
+"smart_will_free" = "sẽ được giải phóng";
 "sort" = "Sắp xếp";
 "sort_largest" = "Nặng nhất";
 "sort_newest" = "Mới nhất";

@@ -1,4 +1,6 @@
+import StoreKit
 import SwiftUI
+import UIKit
 
 /// Luồng xoá dùng chung: kiểm tra hạn mức → xoá → báo kết quả / mở paywall.
 @MainActor
@@ -9,12 +11,15 @@ final class DeletionFlow: ObservableObject {
     @Published var success: String?
     @Published var showTrashTip = true
     @Published var error: String?
+    /// Gọi sau khi người dùng đóng thông báo thành công (ví dụ: đóng sheet Dọn thông minh)
+    var onSuccessDismiss: (() -> Void)?
 
     enum Kind { case deleted, live, heic, hidden }
 
     func handle(_ outcome: DeleteOutcome, kind: Kind = .deleted) {
         switch outcome {
         case .done(let count, let bytes):
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
             showTrashTip = kind != .hidden
             switch kind {
             case .deleted: success = L("done_deleted_%d_%@", count, Fmt.bytes(bytes))
@@ -75,6 +80,18 @@ final class DeletionFlow: ObservableObject {
 private struct DeletionFlowModifier: ViewModifier {
     @ObservedObject var flow: DeletionFlow
     @EnvironmentObject var store: StoreManager
+    @Environment(\.requestReview) private var requestReview
+    @AppStorage("review_asked_version") private var reviewAskedVersion = ""
+
+    /// Xin đánh giá 1 lần mỗi phiên bản, khi người dùng vừa giải phóng được nhiều dung lượng (lúc đang vui)
+    private func maybeAskReview() {
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1"
+        guard reviewAskedVersion != version,
+              Stats.freedBytes >= 200 * 1_048_576 || Stats.deletedCount >= 50 else { return }
+        reviewAskedVersion = version
+        Analytics.log("review_prompt")
+        requestReview()
+    }
 
     func body(content: Content) -> some View {
         content
@@ -94,7 +111,11 @@ private struct DeletionFlowModifier: ViewModifier {
             .alert(L("done_title"), isPresented: Binding(
                 get: { flow.success != nil },
                 set: { if !$0 { flow.success = nil } })) {
-                Button(L("ok"), role: .cancel) {}
+                Button(L("ok"), role: .cancel) {
+                    maybeAskReview()
+                    flow.onSuccessDismiss?()
+                    flow.onSuccessDismiss = nil
+                }
             } message: {
                 Text((flow.success ?? "") + (flow.showTrashTip ? "\n\n" + L("done_recently_deleted_tip") : ""))
             }

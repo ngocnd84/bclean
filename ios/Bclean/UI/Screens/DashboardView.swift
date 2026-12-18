@@ -4,12 +4,14 @@ struct DashboardView: View {
     @EnvironmentObject var library: LibraryStore
     @EnvironmentObject var store: StoreManager
     @Environment(\.openURL) private var openURL
-    @State private var showPaywall = false
+    @State private var showPaywall = DebugLaunch.screen == "paywall"
+    @State private var showSmartClean = DebugLaunch.screen == "smartclean"
+    @State private var path: [CleanCategory] = DebugLaunch.initialPath
 
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
                 VStack(spacing: 16) {
                     StorageCard(storage: library.deviceStorage,
@@ -17,6 +19,13 @@ struct DashboardView: View {
                                 scanned: library.result.scannedAt != nil)
 
                     if library.isLimited { limitedBanner }
+
+                    if !library.isScanning && smartCount > 0 {
+                        SmartCleanCard(bytes: smartBytes, count: smartCount) {
+                            showSmartClean = true
+                            Analytics.log("smart_clean_open")
+                        }
+                    }
 
                     if library.isScanning {
                         ScanProgressCard(progress: library.progress, text: library.progressText)
@@ -70,7 +79,20 @@ struct DashboardView: View {
             .navigationDestination(for: CleanCategory.self) { CategoryDetailView(category: $0) }
             .onAppear { library.startScanIfNeeded() }
             .sheet(isPresented: $showPaywall) { PaywallView(reason: nil) }
+            .sheet(isPresented: $showSmartClean) {
+                SmartCleanSheet()
+                    .environmentObject(library)
+                    .environmentObject(store)
+            }
         }
+    }
+
+    private var smartCount: Int {
+        library.result.count(for: .duplicates) + library.result.count(for: .similar)
+    }
+
+    private var smartBytes: Int64 {
+        library.result.reclaimable(for: .duplicates) + library.result.reclaimable(for: .similar)
     }
 
     private var limitedBanner: some View {

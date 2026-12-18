@@ -1,0 +1,63 @@
+name: iOS – chụp màn hình giao diện
+
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', '.github/workflows/ios-screens.yml', '.github/scripts/ios-screens.sh', '.github/scripts/make_ios_samples.py']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  screens:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Generate project & pick simulator
+        working-directory: ios
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          devs=[x for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone')]
+          pro=[x for x in devs if 'Pro Max' in x['name']]
+          print((pro or devs)[0]['udid'])")
+          echo "UDID=$UDID" >> $GITHUB_ENV
+          xcrun simctl list devices | grep "$UDID"
+
+      - name: Build app (Debug, simulator)
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -project Bclean.xcodeproj -scheme Bclean -destination "id=$UDID" \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -5
+
+      - name: Boot simulator, add sample photos, install
+        run: |
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          python3 .github/scripts/make_ios_samples.py
+          for f in samples/*.png; do sips -z 1200 1600 -s format jpeg "$f" --out "${f%.png}.jpg" >/dev/null; done
+          xcrun simctl addmedia "$UDID" samples/*.jpg
+          xcrun simctl install "$UDID" ios/build/Build/Products/Debug-iphonesimulator/Bclean.app
+          xcrun simctl privacy "$UDID" grant photos vn.bentic.bclean
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+
+      - name: Take screenshots
+        run: bash .github/scripts/ios-screens.sh "$UDID"
+
+      - name: Publish screenshots (Release "ios-screens")
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls shots || exit 0
+          gh release delete ios-screens --yes --cleanup-tag || true
+          gh release create ios-screens shots/*.png --prerelease \
+            --title "iOS – ảnh chụp giao diện #${{ github.run_number }}" \
+            --notes "Chụp tự động trên iPhone ảo từ commit ${GITHUB_SHA::7}."
