@@ -19,11 +19,13 @@ enum AppConfig {
     /// Ảnh chụp cách nhau tối đa bao nhiêu giây thì xét "ảnh giống nhau"
     static let similarTimeWindow: TimeInterval = 90
     /// Ngưỡng khoảng cách Vision feature print (revision 1 — iOS 16)
-    static let similarThresholdRev1: Float = 11.0
+    static let similarThresholdRev1: Float = 10.0
     /// Ngưỡng khoảng cách Vision feature print (revision 2 — iOS 17+)
-    static let similarThresholdRev2: Float = 0.40
+    static let similarThresholdRev2: Float = 0.35
     /// Ảnh trùng: số bit khác nhau tối đa của dHash 64-bit (≤ 3)
     static let duplicateMaxHamming = 3
+    /// Ảnh giống nhau: ngoài Vision còn phải giống bố cục (dHash lệch tối đa bao nhiêu bit) — ưu tiên an toàn, tránh gom nhầm
+    static let similarMaxHamming = 16
     /// Ảnh mờ: phương sai Laplacian dưới ngưỡng này
     static let blurThreshold: Double = 60
     /// Video từ bao nhiêu MB thì coi là "video nặng"

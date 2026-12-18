@@ -118,6 +118,8 @@ struct LibraryScanner {
             },
             isSimilar: { a, b in
                 if Task.isCancelled { return false }
+                guard let ha = hashes[candidates[a]], let hb = hashes[candidates[b]],
+                      DuplicateFinder.hamming(ha, hb) <= AppConfig.similarMaxHamming else { return false }
                 guard let fa = feature(a), let fb = feature(b),
                       let d = ImageAnalyzer.distance(fa, fb) else { return false }
                 return d <= threshold
