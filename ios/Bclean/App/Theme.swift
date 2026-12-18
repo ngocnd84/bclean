@@ -42,6 +42,7 @@ enum Fmt {
     static func monthTitle(_ date: Date) -> String {
         let f = DateFormatter()
         f.setLocalizedDateFormatFromTemplate("MMMM yyyy")
-        return f.string(from: date).capitalized(with: Locale.current)
+        let s = f.string(from: date)
+        return s.prefix(1).uppercased() + s.dropFirst()
     }
 }

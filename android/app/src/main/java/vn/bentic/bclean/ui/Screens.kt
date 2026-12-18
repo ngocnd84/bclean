@@ -458,12 +458,14 @@ private fun CategoryCard(c: CleanCategory, state: UiState, onClick: () -> Unit) 
             }
             Spacer(Modifier.height(10.dp))
             Text(stringResource(c.titleRes()), fontWeight = FontWeight.Bold, maxLines = 1)
-            Text(
-                if (state.scanning) " " else stringResource(R.string.cat_count, state.result.count(c), Fmt.bytes(state.result.reclaimable(c))),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-            )
+            val n = state.result.count(c)
+            when {
+                state.scanning -> Text(" ", style = MaterialTheme.typography.bodySmall)
+                n == 0 && state.result.scannedAt > 0 -> Text("✓ " + stringResource(R.string.cat_clean),
+                    style = MaterialTheme.typography.bodySmall, color = BColors.teal, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                else -> Text(stringResource(R.string.cat_count, n, Fmt.bytes(state.result.reclaimable(c))),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            }
         }
     }
 }

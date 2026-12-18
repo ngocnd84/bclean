@@ -2,6 +2,7 @@
 "can_free" = "Có thể giải phóng";
 "cat_blurry" = "Ảnh mờ";
 "cat_blurry_sub" = "Ảnh bị nhoè, rung tay hoặc thiếu nét. Hãy xem lại trước khi xoá.";
+"cat_clean" = "Đã sạch";
 "cat_count_%d_%@" = "%ld mục · %@";
 "cat_duplicates" = "Ảnh trùng";
 "cat_duplicates_sub" = "Các bản sao giống hệt nhau (ảnh lưu lại, tải về nhiều lần).";

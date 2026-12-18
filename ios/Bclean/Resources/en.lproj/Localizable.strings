@@ -2,6 +2,7 @@
 "can_free" = "You can free up";
 "cat_blurry" = "Blurry photos";
 "cat_blurry_sub" = "Shaky or out-of-focus shots. Please review before deleting.";
+"cat_clean" = "All clean";
 "cat_count_%d_%@" = "%ld items · %@";
 "cat_duplicates" = "Duplicates";
 "cat_duplicates_sub" = "Identical copies (saved or downloaded more than once).";

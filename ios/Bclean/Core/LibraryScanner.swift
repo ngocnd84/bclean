@@ -126,6 +126,7 @@ struct LibraryScanner {
         out.similar = simLocalGroups
             .map { g in MediaGroup.make(g.map { item(candidates[$0]) }) }
             .sorted { $0.reclaimableBytes > $1.reclaimableBytes }
+        let inSimilar = Set(simLocalGroups.flatMap { $0 }.map { candidates[$0] })
 
         // 5. Ảnh chụp màn hình, ảnh mờ, Live Photo
         progress(0.93, L("scan_finishing"))
@@ -145,7 +146,7 @@ struct LibraryScanner {
             }
             if subtypes.contains(.photoLive) && m.liveBytes > 0 {
                 live.append(m)
-            } else if m.convertible && !inDuplicate.contains(i) {
+            } else if m.convertible && !inDuplicate.contains(i) && !inSimilar.contains(i) {
                 heic.append(m)
             }
         }

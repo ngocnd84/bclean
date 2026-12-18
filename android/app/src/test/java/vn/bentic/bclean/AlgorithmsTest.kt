@@ -33,4 +33,10 @@ class AlgorithmsTest {
         assertEquals(listOf(listOf(0, 1), listOf(2, 3)), groups)
         assertFalse(compared.contains(1 to 2))
     }
+
+    @Test fun similarDoesNotChain() {
+        val pairs = setOf(0 to 1, 1 to 2)
+        val groups = SimilarFinder.groups(listOf(0L, 1_000L, 2_000L), 60_000L) { a, b -> (a to b) in pairs }
+        assertEquals(listOf(listOf(0, 1)), groups)
+    }
 }

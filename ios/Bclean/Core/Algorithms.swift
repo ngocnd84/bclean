@@ -88,26 +88,38 @@ enum DuplicateFinder {
 }
 
 /// Tìm ảnh giống nhau: chỉ so các ảnh chụp gần nhau về thời gian (ảnh chụp liên tiếp).
+/// Mỗi nhóm có 1 ảnh "mốc"; ảnh khác chỉ vào nhóm nếu giống chính ảnh mốc
+/// → tránh lỗi bắc cầu (A giống B, B giống C nhưng A khác hẳn C).
 /// `dates` phải được sắp xếp tăng dần.
 enum SimilarFinder {
     static func groups(dates: [Date],
                        window: TimeInterval,
-                       maxNeighbors: Int = 6,
+                       maxNeighbors: Int = 8,
                        onProgress: ((Int) -> Void)? = nil,
                        isSimilar: (Int, Int) -> Bool) -> [[Int]] {
-        var uf = UnionFind(dates.count)
+        var assigned = [Bool](repeating: false, count: dates.count)
+        var out: [[Int]] = []
         for i in 0..<dates.count {
+            if i % 50 == 0 { onProgress?(i) }
+            guard !assigned[i] else { continue }
+            var group = [i]
             var j = i + 1
             var checked = 0
             while j < dates.count, checked < maxNeighbors,
                   dates[j].timeIntervalSince(dates[i]) <= window {
-                if isSimilar(i, j) { uf.union(i, j) }
+                if !assigned[j] && isSimilar(i, j) {
+                    group.append(j)
+                    assigned[j] = true
+                }
                 j += 1
                 checked += 1
             }
-            if i % 50 == 0 { onProgress?(i) }
+            if group.count >= 2 {
+                assigned[i] = true
+                out.append(group)
+            }
         }
-        return uf.groups(minSize: 2)
+        return out
     }
 
     /// Chỉ những ảnh có "hàng xóm" trong cửa sổ thời gian mới cần tính feature print (tiết kiệm pin & thời gian)

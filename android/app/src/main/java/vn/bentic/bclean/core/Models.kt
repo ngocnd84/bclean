@@ -10,7 +10,7 @@ object AppConfig {
     /** Ảnh chụp cách nhau tối đa bao nhiêu ms thì xét "giống nhau" */
     const val SIMILAR_WINDOW_MS = 90_000L
     /** Ảnh giống nhau: số bit dHash khác nhau tối đa (Android chưa có Vision như iOS) */
-    const val SIMILAR_MAX_HAMMING = 10
+    const val SIMILAR_MAX_HAMMING = 8
     /** Ảnh trùng: số bit dHash khác nhau tối đa (≤ 3) */
     const val DUPLICATE_MAX_HAMMING = 3
     /** Ảnh mờ: phương sai Laplacian dưới ngưỡng */

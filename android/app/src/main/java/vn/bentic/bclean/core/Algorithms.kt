@@ -77,27 +77,40 @@ object DuplicateFinder {
     }
 }
 
-/** Ảnh giống nhau: chỉ so các ảnh chụp liên tiếp. `dates` phải tăng dần. */
+/**
+ * Ảnh giống nhau: chỉ so các ảnh chụp liên tiếp. Mỗi nhóm có 1 ảnh "mốc";
+ * ảnh khác chỉ vào nhóm nếu giống chính ảnh mốc (tránh lỗi bắc cầu). `dates` phải tăng dần.
+ */
 object SimilarFinder {
     fun groups(
         dates: List<Long>,
         windowMs: Long,
-        maxNeighbors: Int = 6,
+        maxNeighbors: Int = 8,
         onProgress: ((Int) -> Unit)? = null,
         isSimilar: (Int, Int) -> Boolean,
     ): List<List<Int>> {
-        val uf = UnionFind(dates.size)
+        val assigned = BooleanArray(dates.size)
+        val out = mutableListOf<List<Int>>()
         for (i in dates.indices) {
+            if (i % 50 == 0) onProgress?.invoke(i)
+            if (assigned[i]) continue
+            val group = mutableListOf(i)
             var j = i + 1
             var checked = 0
             while (j < dates.size && checked < maxNeighbors && dates[j] - dates[i] <= windowMs) {
-                if (isSimilar(i, j)) uf.union(i, j)
+                if (!assigned[j] && isSimilar(i, j)) {
+                    group += j
+                    assigned[j] = true
+                }
                 j++
                 checked++
             }
-            if (i % 50 == 0) onProgress?.invoke(i)
+            if (group.size >= 2) {
+                assigned[i] = true
+                out += group
+            }
         }
-        return uf.groups(2)
+        return out
     }
 }
 

@@ -34,6 +34,15 @@ final class AlgorithmTests: XCTestCase {
         XCTAssertFalse(compared.contains { $0 == (1, 2) })
     }
 
+    func testSimilarFinderDoesNotChain() {
+        // A giống B, B giống C nhưng A khác C → chỉ được gom A+B, không kéo C vào
+        let t0 = Date(timeIntervalSince1970: 0)
+        let dates = [t0, t0.addingTimeInterval(1), t0.addingTimeInterval(2)]
+        let similarPairs: Set<[Int]> = [[0, 1], [1, 2]]
+        let groups = SimilarFinder.groups(dates: dates, window: 60) { a, b in similarPairs.contains([a, b]) }
+        XCTAssertEqual(groups, [[0, 1]])
+    }
+
     func testIndicesNeedingFeatures() {
         let t0 = Date(timeIntervalSince1970: 0)
         let dates = [t0, t0.addingTimeInterval(10), t0.addingTimeInterval(1000)]

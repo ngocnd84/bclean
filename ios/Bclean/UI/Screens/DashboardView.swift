@@ -204,10 +204,19 @@ struct CategoryCard: View {
                 .font(.subheadline.bold())
                 .foregroundStyle(.primary)
                 .lineLimit(1)
-            Text(loading ? " " : L("cat_count_%d_%@", count, Fmt.bytes(bytes)))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
+            if loading {
+                Text(" ").font(.caption)
+            } else if count == 0 {
+                Label(L("cat_clean"), systemImage: "checkmark.circle.fill")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Theme.teal)
+                    .lineLimit(1)
+            } else {
+                Text(L("cat_count_%d_%@", count, Fmt.bytes(bytes)))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)

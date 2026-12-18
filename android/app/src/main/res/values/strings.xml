@@ -5,6 +5,7 @@
     <string name="can_free">You can free up</string>
     <string name="cat_blurry">Blurry photos</string>
     <string name="cat_blurry_sub">Shaky or out-of-focus shots. Please review before deleting.</string>
+    <string name="cat_clean">All clean</string>
     <string name="cat_count">%1$d items · %2$s</string>
     <string name="cat_duplicates">Duplicates</string>
     <string name="cat_duplicates_sub">Identical copies (saved or downloaded more than once).</string>

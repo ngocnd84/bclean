@@ -5,6 +5,7 @@
     <string name="can_free">Có thể giải phóng</string>
     <string name="cat_blurry">Ảnh mờ</string>
     <string name="cat_blurry_sub">Ảnh bị nhoè, rung tay hoặc thiếu nét. Hãy xem lại trước khi xoá.</string>
+    <string name="cat_clean">Đã sạch</string>
     <string name="cat_count">%1$d mục · %2$s</string>
     <string name="cat_duplicates">Ảnh trùng</string>
     <string name="cat_duplicates_sub">Các bản sao giống hệt nhau (ảnh lưu lại, tải về nhiều lần).</string>
