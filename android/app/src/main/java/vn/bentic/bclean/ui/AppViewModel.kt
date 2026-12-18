@@ -57,6 +57,7 @@ data class UiState(
     val compressResult: String? = null,
     val plans: List<PlanInfo> = emptyList(),
     val purchasing: Boolean = false,
+    val askReview: Boolean = false,
 )
 
 /** Nhật ký sự kiện tối giản. Khi phát hành: thay bằng Firebase / TelemetryDeck. */
@@ -273,7 +274,22 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
         refreshStorage()
         Analytics.log("delete_done", mapOf("count" to items.size, "mb" to bytes / 1_000_000))
+        maybeAskReview()
     }
+
+    /** Xin đánh giá 1 lần mỗi phiên bản, khi người dùng vừa giải phóng nhiều dung lượng. */
+    private fun maybeAskReview() {
+        val version = vn.bentic.bclean.BuildConfig.VERSION_NAME
+        if (prefs.getString("review_asked", null) == version) return
+        val freed = prefs.getLong("stats_freed", 0)
+        val count = prefs.getInt("stats_deleted", 0)
+        if (freed < 200L * 1_000_000 && count < 50) return
+        prefs.edit().putString("review_asked", version).apply()
+        Analytics.log("review_prompt")
+        _state.update { it.copy(askReview = true) }
+    }
+
+    fun reviewHandled() = _state.update { it.copy(askReview = false) }
 
     // endregion
 

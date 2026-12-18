@@ -98,7 +98,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import com.google.android.play.core.review.ReviewManagerFactory
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -159,6 +162,19 @@ fun AppRoot(vm: AppViewModel) {
     }
 
     if (state.showPaywall) PaywallDialog(vm, state)
+
+    val context = LocalContext.current
+    LaunchedEffect(state.askReview) {
+        if (state.askReview) {
+            context.findActivity()?.let { act ->
+                val rm = ReviewManagerFactory.create(act)
+                rm.requestReviewFlow().addOnCompleteListener { t ->
+                    if (t.isSuccessful) rm.launchReviewFlow(act, t.result)
+                }
+            }
+            vm.reviewHandled()
+        }
+    }
 
     state.message?.let { msg ->
         AlertDialog(
@@ -281,7 +297,7 @@ fun MainTabs(vm: AppViewModel, state: UiState, requestDelete: (List<MediaEntry>)
     ) { pad ->
         Box(Modifier.padding(pad)) {
             when (tab) {
-                0 -> DashboardScreen(vm, state, navigate)
+                0 -> DashboardScreen(vm, state, requestDelete, navigate)
                 1 -> SwipeMonthsScreen(vm, navigate)
                 2 -> Column {
                     TopAppBar(title = { Text(stringResource(R.string.cat_videos)) })
@@ -302,9 +318,18 @@ private fun categoryIcon(c: CleanCategory): ImageVector = when (c) {
 }
 
 @Composable
-fun DashboardScreen(vm: AppViewModel, state: UiState, navigate: (Route) -> Unit) {
+fun DashboardScreen(vm: AppViewModel, state: UiState, requestDelete: (List<MediaEntry>) -> Unit, navigate: (Route) -> Unit) {
     LaunchedEffect(Unit) { vm.startScanIfNeeded() }
     val scanned = state.result.scannedAt > 0
+    var showSmart by remember { mutableStateOf(false) }
+    val smartCount = state.result.count(CleanCategory.DUPLICATES) + state.result.count(CleanCategory.SIMILAR)
+    val smartBytes = state.result.reclaimable(CleanCategory.DUPLICATES) + state.result.reclaimable(CleanCategory.SIMILAR)
+    if (showSmart) {
+        SmartCleanDialog(state, onDismiss = { showSmart = false }) { chosen ->
+            showSmart = false
+            requestDelete(chosen)
+        }
+    }
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
         contentPadding = PaddingValues(16.dp),
@@ -321,6 +346,14 @@ fun DashboardScreen(vm: AppViewModel, state: UiState, navigate: (Route) -> Unit)
             }
         }
         item(span = { GridItemSpan(2) }) { StorageCard(state, scanned) }
+        if (scanned && !state.scanning && smartCount > 0) {
+            item(span = { GridItemSpan(2) }) {
+                SmartCleanCard(smartCount, smartBytes) {
+                    showSmart = true
+                    Analytics.log("smart_clean_open")
+                }
+            }
+        }
         if (state.access == Access.PARTIAL) {
             item(span = { GridItemSpan(2) }) {
                 Card(Modifier.fillMaxWidth()) {
@@ -601,6 +634,100 @@ fun VideoList(state: UiState, requestDelete: (List<MediaEntry>) -> Unit, onCompr
 
 // endregion
 
+// region Dọn thông minh
+
+@Composable
+private fun SmartCleanCard(count: Int, bytes: Long, onClick: () -> Unit) {
+    Card(
+        Modifier.fillMaxWidth().clickable(onClick = onClick),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    ) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(BColors.gradient),
+                contentAlignment = Alignment.Center,
+            ) { Icon(Icons.Filled.AutoAwesome, null, tint = Color.White) }
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.smart_title), fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.smart_card, count, Fmt.bytes(bytes)),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Spacer(Modifier.width(8.dp))
+            Text(
+                stringResource(R.string.smart_button), color = Color.White, fontWeight = FontWeight.Bold,
+                modifier = Modifier.clip(RoundedCornerShape(50)).background(BColors.teal)
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SmartCleanDialog(state: UiState, onDismiss: () -> Unit, onConfirm: (List<MediaEntry>) -> Unit) {
+    var dup by remember { mutableStateOf(true) }
+    var sim by remember { mutableStateOf(true) }
+    var shots by remember { mutableStateOf(false) }
+    val dupItems = state.result.duplicates.flatMap { it.items.drop(1) }
+    val simItems = state.result.similar.flatMap { it.items.drop(1) }
+    val cutoff = System.currentTimeMillis() - 30L * 86_400_000
+    val shotItems = state.result.screenshots.filter { it.dateTaken in 1 until cutoff }
+    val chosen = (if (dup) dupItems else emptyList()) + (if (sim) simItems else emptyList()) +
+        (if (shots) shotItems else emptyList())
+    val bytes = chosen.sumOf { it.bytes }
+
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Scaffold(topBar = { BackTopBar(stringResource(R.string.smart_title), onDismiss) }) { pad ->
+            Column(Modifier.padding(pad).fillMaxSize()) {
+                LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    item {
+                        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(Fmt.bytes(bytes), fontSize = 40.sp, fontWeight = FontWeight.Bold, color = BColors.teal)
+                            Text(stringResource(R.string.smart_will_free), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    item { SmartToggle(stringResource(R.string.cat_duplicates), dupItems, dup) { dup = it } }
+                    item { SmartToggle(stringResource(R.string.cat_similar), simItems, sim) { sim = it } }
+                    item { SmartToggle(stringResource(R.string.smart_old_screens), shotItems, shots) { shots = it } }
+                    item {
+                        Text(stringResource(R.string.smart_footer), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    if (chosen.isNotEmpty()) {
+                        item {
+                            Text(stringResource(R.string.smart_preview), fontWeight = FontWeight.SemiBold)
+                            Spacer(Modifier.height(6.dp))
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                items(chosen.take(20), key = { it.id }) { e ->
+                                    Thumbnail(e.uri, Modifier.size(72.dp).clip(RoundedCornerShape(8.dp)))
+                                }
+                            }
+                        }
+                    }
+                }
+                SelectionBar(chosen.size, bytes) { if (chosen.isNotEmpty()) onConfirm(chosen) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SmartToggle(title: String, list: List<MediaEntry>, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Card(shape = RoundedCornerShape(14.dp)) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(title, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.cat_count, list.size, Fmt.bytes(list.sumOf { it.bytes })),
+                    style = MaterialTheme.typography.bodySmall)
+            }
+            Switch(checked = checked && list.isNotEmpty(), onCheckedChange = onChange, enabled = list.isNotEmpty())
+        }
+    }
+}
+
+// endregion
+
 // region Nén video
 
 @Composable
@@ -730,9 +857,11 @@ fun SwipeSessionScreen(route: Route.SwipeSession, requestDelete: (List<MediaEntr
     var offsetX by remember { mutableFloatStateOf(0f) }
     var review by remember { mutableStateOf(false) }
     val finished = index >= items.size
+    val haptic = LocalHapticFeedback.current
 
     fun decide(delete: Boolean) {
         if (finished) return
+        haptic.performHapticFeedback(if (delete) HapticFeedbackType.LongPress else HapticFeedbackType.TextHandleMove)
         if (delete) marked.add(items[index])
         history.add(delete)
         index++

@@ -111,6 +111,13 @@
     <string name="scanning">Scanning…</string>
     <string name="select">Select</string>
     <string name="select_all">Select all</string>
+    <string name="smart_button">Clean</string>
+    <string name="smart_card">%1$d duplicates &amp; similar · %2$s — the best shot is always kept</string>
+    <string name="smart_footer">The best photo in each group is always kept. Android asks before deleting.</string>
+    <string name="smart_old_screens">Screenshots older than 30 days</string>
+    <string name="smart_preview">Will be deleted</string>
+    <string name="smart_title">Smart Clean</string>
+    <string name="smart_will_free">will be freed</string>
     <string name="stamp_delete">DELETE</string>
     <string name="stamp_keep">KEEP</string>
     <string name="stats_freed">Bclean has freed %1$s for you (%2$d items)</string>

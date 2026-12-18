@@ -79,6 +79,7 @@ dependencies {
     implementation("androidx.media3:media3-common:1.4.1")
 
     implementation("com.android.billingclient:billing:8.3.0")
+    implementation("com.google.android.play:review:2.0.2")
 
     testImplementation("junit:junit:4.13.2")
 }
