@@ -19,6 +19,14 @@ enum DebugLaunch {
         #endif
     }
 
+    static var autoRequestPhotos: Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "uiAutoRequestPhotos")
+        #else
+        return false
+        #endif
+    }
+
     static var initialTab: Int {
         switch screen {
         case "swipe": return 1

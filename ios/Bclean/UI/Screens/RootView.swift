@@ -73,7 +73,7 @@ struct OnboardingView: View {
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .always))
-            .indexViewStyle(.page(backgroundDisplayMode: .always))
+            .indexViewStyle(.page(backgroundDisplayMode: .interactive))
 
             Button {
                 if page < pages.count - 1 {
@@ -138,5 +138,8 @@ struct PermissionView: View {
             }
         }
         .padding(24)
+        .task {
+            if DebugLaunch.autoRequestPhotos && !library.isDenied { await library.requestAccess() }
+        }
     }
 }

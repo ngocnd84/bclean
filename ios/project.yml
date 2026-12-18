@@ -60,7 +60,27 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: YES
 
+  BcleanUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: BcleanUITests
+    dependencies:
+      - target: Bclean
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+
 schemes:
+  BcleanUITests:
+    build:
+      targets:
+        Bclean: all
+        BcleanUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - BcleanUITests
   Bclean:
     build:
       targets:

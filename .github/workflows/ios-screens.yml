@@ -48,6 +48,13 @@ jobs:
           xcrun simctl privacy "$UDID" grant photos vn.bentic.bclean
           xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
 
+      - name: Grant full photo access (UI test taps the system dialog)
+        working-directory: ios
+        continue-on-error: true
+        run: |
+          xcodebuild -project Bclean.xcodeproj -scheme BcleanUITests -destination "id=$UDID" \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO test 2>&1 | grep -E "Test Case|error:|\*\* TEST" || true
+
       - name: Take screenshots
         run: bash .github/scripts/ios-screens.sh "$UDID"
 
