@@ -23,7 +23,7 @@ object AppConfig {
     const val SUPPORT_EMAIL = "support@bclean.vn"
 }
 
-enum class CleanCategory { DUPLICATES, SIMILAR, SCREENSHOTS, BLURRY, VIDEOS;
+enum class CleanCategory { DUPLICATES, SIMILAR, SCREENSHOTS, CHAT_APPS, BLURRY, VIDEOS;
     val isGrouped: Boolean get() = this == DUPLICATES || this == SIMILAR
 }
 
@@ -38,6 +38,8 @@ data class MediaEntry(
     val durationMs: Long = 0,
     val orientation: Int = 0,
     val isScreenshot: Boolean = false,
+    /** Nằm trong thư mục của Zalo, Messenger, Telegram, WhatsApp… */
+    val isChatApp: Boolean = false,
     val sharpness: Double = -1.0,
 )
 
@@ -61,6 +63,7 @@ data class ScanResult(
     val duplicates: List<MediaGroup> = emptyList(),
     val similar: List<MediaGroup> = emptyList(),
     val screenshots: List<MediaEntry> = emptyList(),
+    val chatApps: List<MediaEntry> = emptyList(),
     val blurry: List<MediaEntry> = emptyList(),
     val videos: List<MediaEntry> = emptyList(),
     val totalPhotos: Int = 0,
@@ -78,6 +81,7 @@ data class ScanResult(
         CleanCategory.DUPLICATES -> duplicates.flatMap { it.items }
         CleanCategory.SIMILAR -> similar.flatMap { it.items }
         CleanCategory.SCREENSHOTS -> screenshots
+        CleanCategory.CHAT_APPS -> chatApps
         CleanCategory.BLURRY -> blurry
         CleanCategory.VIDEOS -> videos
     }
@@ -112,6 +116,7 @@ data class ScanResult(
             duplicates = clean(duplicates),
             similar = clean(similar),
             screenshots = screenshots.filter { it.id !in ids },
+            chatApps = chatApps.filter { it.id !in ids },
             blurry = blurry.filter { it.id !in ids },
             videos = videos.filter { it.id !in ids },
         )

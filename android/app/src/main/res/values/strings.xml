@@ -5,6 +5,8 @@
     <string name="can_free">You can free up</string>
     <string name="cat_blurry">Blurry photos</string>
     <string name="cat_blurry_sub">Shaky or out-of-focus shots. Please review before deleting.</string>
+    <string name="cat_chatapps">Chat app photos</string>
+    <string name="cat_chatapps_sub">Photos and videos saved from Zalo, Messenger, Telegram… — often group photos, promos and forwards. Review and delete what you don\'t need.</string>
     <string name="cat_clean">All clean</string>
     <string name="cat_count">%1$d items · %2$s</string>
     <string name="cat_duplicates">Duplicates</string>
@@ -15,6 +17,8 @@
     <string name="cat_similar_sub">Burst-like shots that look almost the same. Bclean keeps the best one.</string>
     <string name="cat_videos">Large videos</string>
     <string name="cat_videos_sub">Videos sorted by size. Tap to compress instead of deleting.</string>
+    <string name="chat_cache_body">This lives in Zalo\'s private storage, which Android doesn\'t let other apps clear. Do it yourself: Zalo &gt; Profile &gt; Data on device &gt; Clear cache, or Settings &gt; Apps &gt; Zalo &gt; Storage &gt; Clear cache (messages are kept).</string>
+    <string name="chat_cache_title">Photos still inside Zalo chats?</string>
     <string name="close">Close</string>
     <string name="compress">Compress</string>
     <string name="compress_balanced">Balanced</string>
@@ -148,7 +152,7 @@
     <string name="tip_photos_title">Free up space in Google Photos</string>
     <string name="tip_trash_body">Items deleted in Google Photos stay in Trash for 30–60 days. Google Photos &gt; Library &gt; Trash &gt; Empty.</string>
     <string name="tip_trash_title">Empty Google Photos trash</string>
-    <string name="tip_zalo_body">Chat apps can use many GB. In Zalo: Profile &gt; Settings &gt; Data on device &gt; Clean storage.</string>
+    <string name="tip_zalo_body">Chat apps can use many GB. In Zalo: Profile &gt; Data on device &gt; Clear cache, then remove large files per chat.</string>
     <string name="tip_zalo_title">Clean Zalo / Messenger data</string>
     <string name="tips_footer">Android doesn\'t let regular apps clear other apps\' cache. Bclean doesn\'t promise to \"boost\" or \"cool down\" your phone — it only cleans what can truly be cleaned.</string>
     <string name="tips_title">Storage tips</string>

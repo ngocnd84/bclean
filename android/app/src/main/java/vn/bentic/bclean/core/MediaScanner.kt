@@ -142,6 +142,7 @@ class MediaScanner(private val context: Context) {
                         width = c.getInt(wCol),
                         height = c.getInt(hCol),
                         isScreenshot = path.contains("screenshot", ignoreCase = true),
+                        isChatApp = ChatSources.matches(path),
                     ),
                     c.getLong(modCol),
                 )
@@ -157,6 +158,7 @@ class MediaScanner(private val context: Context) {
             MediaStore.Video.Media._ID, MediaStore.Video.Media.SIZE, MediaStore.Video.Media.DATE_TAKEN,
             MediaStore.Video.Media.DATE_ADDED, MediaStore.Video.Media.WIDTH, MediaStore.Video.Media.HEIGHT,
             MediaStore.Video.Media.DURATION, MediaStore.Video.Media.ORIENTATION,
+            MediaStore.Video.Media.RELATIVE_PATH,
         )
         context.contentResolver.query(collection, projection, null, null, null)?.use { c ->
             val idCol = c.getColumnIndexOrThrow(MediaStore.Video.Media._ID)
@@ -167,6 +169,7 @@ class MediaScanner(private val context: Context) {
             val hCol = c.getColumnIndexOrThrow(MediaStore.Video.Media.HEIGHT)
             val durCol = c.getColumnIndexOrThrow(MediaStore.Video.Media.DURATION)
             val oriCol = c.getColumnIndexOrThrow(MediaStore.Video.Media.ORIENTATION)
+            val vPathCol = c.getColumnIndexOrThrow(MediaStore.Video.Media.RELATIVE_PATH)
             while (c.moveToNext()) {
                 val id = c.getLong(idCol)
                 out += MediaEntry(
@@ -179,6 +182,7 @@ class MediaScanner(private val context: Context) {
                     height = c.getInt(hCol),
                     durationMs = c.getLong(durCol),
                     orientation = c.getInt(oriCol),
+                    isChatApp = ChatSources.matches(c.getString(vPathCol)),
                 )
             }
         }
@@ -270,6 +274,7 @@ class MediaScanner(private val context: Context) {
             duplicates = dupGroups.map { g -> MediaGroup.make(g.map { entries[it] }) }.sortedByDescending { it.reclaimableBytes },
             similar = simGroups.map { g -> MediaGroup.make(g.map { entries[candidates[it]] }) }.sortedByDescending { it.reclaimableBytes },
             screenshots = screenshots,
+            chatApps = (entries + videos).filter { it.isChatApp }.sortedByDescending { it.bytes },
             blurry = blurry,
             videos = videos.sortedByDescending { it.bytes },
             totalPhotos = rows.size,

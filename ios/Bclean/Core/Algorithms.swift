@@ -173,3 +173,18 @@ struct FreeQuota {
         defaults.set(total, forKey: key + "_count")
     }
 }
+
+/// Nhận diện album do ứng dụng chat / mạng xã hội tạo khi lưu ảnh (Zalo, Messenger, Telegram…)
+enum ChatAlbums {
+    /// Tên chứa các từ này là album của app chat
+    static let keywords = ["zalo", "messenger", "telegram", "whatsapp", "viber", "facebook",
+                           "instagram", "tiktok", "kakaotalk", "wechat", "skype", "discord"]
+    /// Tên quá ngắn/dễ nhầm nên phải trùng khớp hoàn toàn
+    static let exactNames = ["line", "signal", "fb"]
+
+    static func matches(title: String?) -> Bool {
+        guard let t = title?.lowercased().trimmingCharacters(in: .whitespaces), !t.isEmpty else { return false }
+        if exactNames.contains(t) { return true }
+        return keywords.contains { t.contains($0) }
+    }
+}

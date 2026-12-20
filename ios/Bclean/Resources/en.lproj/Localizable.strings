@@ -2,6 +2,8 @@
 "can_free" = "You can free up";
 "cat_blurry" = "Blurry photos";
 "cat_blurry_sub" = "Shaky or out-of-focus shots. Please review before deleting.";
+"cat_chatApps" = "Chat app photos";
+"cat_chatApps_sub" = "Photos and videos saved from Zalo, Messenger, Telegram… — often group photos, promos and forwards. Review and delete what you don't need.";
 "cat_clean" = "All clean";
 "cat_count_%d_%@" = "%ld items · %@";
 "cat_duplicates" = "Duplicates";
@@ -16,6 +18,8 @@
 "cat_similar_sub" = "Burst-like shots that look almost the same. Bclean keeps the best one.";
 "cat_videos" = "Large videos";
 "cat_videos_sub" = "Videos sorted by size. Tap to compress instead of deleting.";
+"chat_cache_body" = "This lives in Zalo's private storage, which other apps can't clear. Do it in 30 seconds: Zalo > Profile > Data on device > Clear cache (messages are kept).";
+"chat_cache_title" = "Photos still inside Zalo chats?";
 "close" = "Close";
 "compress" = "Compress";
 "compress_balanced" = "Balanced";
@@ -180,7 +184,7 @@
 "tip_recent_title" = "Empty \"Recently Deleted\"";
 "tip_safari_body" = "Settings > Apps > Safari > Clear History and Website Data.";
 "tip_safari_title" = "Clear Safari data";
-"tip_zalo_body" = "Chat apps can use many GB. In Zalo: Profile > Settings > Data on device > Clean storage.";
+"tip_zalo_body" = "Chat apps can use many GB. In Zalo: Profile > Data on device > Clear cache, then remove large files per chat.";
 "tip_zalo_title" = "Clean Zalo / Messenger data";
 "tips_footer" = "Apple doesn't allow any app to clear system cache or other apps' data. Bclean doesn't promise to \"boost\" or \"cool down\" your phone — it only cleans what can truly be cleaned.";
 "tips_title" = "Storage tips";

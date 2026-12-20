@@ -130,8 +130,10 @@ struct LibraryScanner {
             .sorted { $0.reclaimableBytes > $1.reclaimableBytes }
         let inSimilar = Set(simLocalGroups.flatMap { $0 }.map { candidates[$0] })
 
-        // 5. Ảnh chụp màn hình, ảnh mờ, Live Photo
+        // 5. Ảnh chụp màn hình, ảnh mờ, Live Photo, ảnh từ app chat
         progress(0.93, L("scan_finishing"))
+        let chatIDs = Self.chatAlbumAssetIDs()
+        var chat: [MediaItem] = []
         var screenshots: [MediaItem] = []
         var blurry: [MediaItem] = []
         var live: [MediaItem] = []
@@ -140,6 +142,7 @@ struct LibraryScanner {
         for i in images.indices {
             let m = item(i)
             libraryBytes += m.bytes
+            if chatIDs.contains(m.id) { chat.append(m) }
             let subtypes = images[i].mediaSubtypes
             if subtypes.contains(.photoScreenshot) {
                 screenshots.append(m)
@@ -169,9 +172,12 @@ struct LibraryScanner {
                                          hashBits: nil, sharpness: -1, convertible: false), for: v)
             }
             libraryBytes += bytes
-            videoItems.append(MediaItem(asset: v, bytes: bytes))
+            let vi = MediaItem(asset: v, bytes: bytes)
+            videoItems.append(vi)
+            if chatIDs.contains(vi.id) { chat.append(vi) }
         }
         out.videos = videoItems.sorted { $0.bytes > $1.bytes }
+        out.chatApps = chat.sorted { $0.bytes > $1.bytes }
         out.libraryBytes = libraryBytes
         out.scannedAt = Date()
 
@@ -179,6 +185,20 @@ struct LibraryScanner {
         cache.save(keeping: allIDs)
         progress(1, L("scan_done"))
         return out
+    }
+
+    /// Ảnh/video nằm trong album do Zalo, Messenger, Telegram… tạo ra khi lưu về máy.
+    /// (Ảnh còn trong cuộc trò chuyện nằm trong bộ nhớ riêng của app chat — iOS không cho app khác đọc.)
+    private static func chatAlbumAssetIDs() -> Set<String> {
+        var ids = Set<String>()
+        PHAssetCollection.fetchAssetCollections(with: .album, subtype: .any, options: nil)
+            .enumerateObjects { col, _, _ in
+                guard ChatAlbums.matches(title: col.localizedTitle) else { return }
+                PHAsset.fetchAssets(in: col, options: nil).enumerateObjects { a, _, _ in
+                    ids.insert(a.localIdentifier)
+                }
+            }
+        return ids
     }
 
     private static func analyze(_ asset: PHAsset, analyzer: ImageAnalyzer) -> AnalysisRecord {

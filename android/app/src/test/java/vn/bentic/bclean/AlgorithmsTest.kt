@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import vn.bentic.bclean.core.ChatSources
 import vn.bentic.bclean.core.DuplicateFinder
 import vn.bentic.bclean.core.SimilarFinder
 
@@ -38,5 +39,15 @@ class AlgorithmsTest {
         val pairs = setOf(0 to 1, 1 to 2)
         val groups = SimilarFinder.groups(listOf(0L, 1_000L, 2_000L), 60_000L) { a, b -> (a to b) in pairs }
         assertEquals(listOf(listOf(0, 1)), groups)
+    }
+
+    @Test fun chatSourcesMatchChatFolders() {
+        assertTrue(ChatSources.matches("Pictures/Zalo/"))
+        assertTrue(ChatSources.matches("Android/media/com.zing.zalo/Zalo Pictures/"))
+        assertTrue(ChatSources.matches("Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images/"))
+        assertTrue(ChatSources.matches("Pictures/Messenger/"))
+        assertFalse(ChatSources.matches("DCIM/Camera/"))
+        assertFalse(ChatSources.matches("Pictures/Timeline/"))
+        assertFalse(ChatSources.matches(null))
     }
 }

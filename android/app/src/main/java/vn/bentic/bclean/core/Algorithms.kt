@@ -140,6 +140,20 @@ class FreeQuota(
     }
 }
 
+/** Nhận diện ảnh/video do app chat, mạng xã hội lưu vào máy (theo đường dẫn thư mục). */
+object ChatSources {
+    private val keywords = listOf("zalo", "messenger", "telegram", "whatsapp", "viber", "facebook",
+        "instagram", "tiktok", "kakaotalk", "wechat", "skype", "discord")
+    private val exactNames = setOf("line", "signal")
+
+    fun matches(relativePath: String?): Boolean {
+        if (relativePath.isNullOrBlank()) return false
+        return relativePath.lowercase().split('/').any { seg ->
+            seg in exactNames || keywords.any { seg.contains(it) }
+        }
+    }
+}
+
 object Fmt {
     fun bytes(value: Long): String {
         val v = maxOf(0L, value).toDouble()

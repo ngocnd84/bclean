@@ -82,6 +82,7 @@ fun CleanCategory.titleRes(): Int = when (this) {
     CleanCategory.DUPLICATES -> R.string.cat_duplicates
     CleanCategory.SIMILAR -> R.string.cat_similar
     CleanCategory.SCREENSHOTS -> R.string.cat_screenshots
+    CleanCategory.CHAT_APPS -> R.string.cat_chatapps
     CleanCategory.BLURRY -> R.string.cat_blurry
     CleanCategory.VIDEOS -> R.string.cat_videos
 }
@@ -90,6 +91,7 @@ fun CleanCategory.subtitleRes(): Int = when (this) {
     CleanCategory.DUPLICATES -> R.string.cat_duplicates_sub
     CleanCategory.SIMILAR -> R.string.cat_similar_sub
     CleanCategory.SCREENSHOTS -> R.string.cat_screenshots_sub
+    CleanCategory.CHAT_APPS -> R.string.cat_chatapps_sub
     CleanCategory.BLURRY -> R.string.cat_blurry_sub
     CleanCategory.VIDEOS -> R.string.cat_videos_sub
 }
@@ -98,6 +100,7 @@ fun CleanCategory.color(): Color = when (this) {
     CleanCategory.DUPLICATES -> Color(0xFFFF9500)
     CleanCategory.SIMILAR -> Color(0xFFAF52DE)
     CleanCategory.SCREENSHOTS -> Color(0xFF007AFF)
+    CleanCategory.CHAT_APPS -> Color(0xFF34C759)
     CleanCategory.BLURRY -> Color(0xFF8E8E93)
     CleanCategory.VIDEOS -> Color(0xFFFF2D55)
 }

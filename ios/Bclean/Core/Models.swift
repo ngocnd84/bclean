@@ -2,7 +2,7 @@ import Photos
 import SwiftUI
 
 enum CleanCategory: String, CaseIterable, Identifiable, Hashable {
-    case duplicates, similar, screenshots, blurry, videos, livePhotos, heic
+    case duplicates, similar, screenshots, chatApps, blurry, videos, livePhotos, heic
 
     var id: String { rawValue }
     var title: String { L("cat_\(rawValue)") }
@@ -14,6 +14,7 @@ enum CleanCategory: String, CaseIterable, Identifiable, Hashable {
         case .duplicates: return "square.on.square"
         case .similar: return "photo.stack"
         case .screenshots: return "iphone"
+        case .chatApps: return "bubble.left.and.bubble.right"
         case .blurry: return "camera.filters"
         case .videos: return "film.stack"
         case .livePhotos: return "livephoto"
@@ -26,6 +27,7 @@ enum CleanCategory: String, CaseIterable, Identifiable, Hashable {
         case .duplicates: return .orange
         case .similar: return .purple
         case .screenshots: return .blue
+        case .chatApps: return .green
         case .blurry: return .gray
         case .videos: return .pink
         case .livePhotos: return .teal
@@ -98,6 +100,8 @@ struct ScanResult {
     var duplicates: [MediaGroup] = []
     var similar: [MediaGroup] = []
     var screenshots: [MediaItem] = []
+    /// Ảnh/video nằm trong album của Zalo, Messenger, Telegram…
+    var chatApps: [MediaItem] = []
     var blurry: [MediaItem] = []
     var videos: [MediaItem] = []
     var livePhotos: [MediaItem] = []
@@ -120,6 +124,7 @@ struct ScanResult {
         case .duplicates: return duplicates.flatMap(\.items)
         case .similar: return similar.flatMap(\.items)
         case .screenshots: return screenshots
+        case .chatApps: return chatApps
         case .blurry: return blurry
         case .videos: return videos
         case .livePhotos: return livePhotos
@@ -165,6 +170,7 @@ struct ScanResult {
         duplicates = clean(duplicates)
         similar = clean(similar)
         screenshots.removeAll { ids.contains($0.id) }
+        chatApps.removeAll { ids.contains($0.id) }
         blurry.removeAll { ids.contains($0.id) }
         videos.removeAll { ids.contains($0.id) }
         livePhotos.removeAll { ids.contains($0.id) }

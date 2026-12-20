@@ -58,6 +58,7 @@ import androidx.compose.material.icons.outlined.BlurOn
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material.icons.outlined.Collections
+import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material3.AlertDialog
@@ -75,6 +76,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -313,6 +315,7 @@ private fun categoryIcon(c: CleanCategory): ImageVector = when (c) {
     CleanCategory.DUPLICATES -> Icons.Outlined.ContentCopy
     CleanCategory.SIMILAR -> Icons.Outlined.Collections
     CleanCategory.SCREENSHOTS -> Icons.Outlined.PhoneAndroid
+    CleanCategory.CHAT_APPS -> Icons.Outlined.Forum
     CleanCategory.BLURRY -> Icons.Outlined.BlurOn
     CleanCategory.VIDEOS -> Icons.Outlined.Movie
 }
@@ -500,7 +503,12 @@ private fun MediaGrid(category: CleanCategory, state: UiState, requestDelete: (L
     var selected by remember { mutableStateOf(setOf<Long>()) }
     LaunchedEffect(items) { selected = selected.intersect(items.map { it.id }.toSet()) }
     if (items.isEmpty()) {
-        EmptyState(Icons.Filled.CheckCircle, stringResource(R.string.empty_title), stringResource(R.string.empty_body))
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f)) {
+                EmptyState(Icons.Filled.CheckCircle, stringResource(R.string.empty_title), stringResource(R.string.empty_body))
+            }
+            if (category == CleanCategory.CHAT_APPS) ChatCacheTip(Modifier.padding(16.dp))
+        }
         return
     }
     Column(Modifier.fillMaxSize()) {
@@ -518,6 +526,9 @@ private fun MediaGrid(category: CleanCategory, state: UiState, requestDelete: (L
                         selected = if (selected.size == items.size) emptySet() else items.map { it.id }.toSet()
                     }) { Text(stringResource(if (selected.size == items.size) R.string.deselect_all else R.string.select_all)) }
                 }
+            }
+            if (category == CleanCategory.CHAT_APPS) {
+                item(span = { GridItemSpan(3) }) { ChatCacheTip(Modifier.padding(horizontal = 4.dp, vertical = 4.dp)) }
             }
             items(items, key = { it.id }) { e ->
                 MediaCell(e, e.id in selected, Modifier.clickable {
@@ -1193,3 +1204,15 @@ fun android.content.Context.findActivity(): Activity? {
 }
 
 // endregion
+
+/** Hướng dẫn dọn bộ nhớ đệm của Zalo — Android không cho app thường xoá thay. */
+@Composable
+private fun ChatCacheTip(modifier: Modifier = Modifier) {
+    Surface(color = Color(0xFF34C759).copy(alpha = 0.12f), shape = RoundedCornerShape(12.dp), modifier = modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp)) {
+            Text(stringResource(R.string.chat_cache_title), style = MaterialTheme.typography.titleSmall)
+            Spacer(Modifier.height(4.dp))
+            Text(stringResource(R.string.chat_cache_body), style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}

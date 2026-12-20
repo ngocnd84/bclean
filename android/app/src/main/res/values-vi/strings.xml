@@ -5,6 +5,8 @@
     <string name="can_free">Có thể giải phóng</string>
     <string name="cat_blurry">Ảnh mờ</string>
     <string name="cat_blurry_sub">Ảnh bị nhoè, rung tay hoặc thiếu nét. Hãy xem lại trước khi xoá.</string>
+    <string name="cat_chatapps">Ảnh Zalo &amp; app chat</string>
+    <string name="cat_chatapps_sub">Ảnh, video Zalo, Messenger, Telegram… đã lưu vào thư viện — thường là ảnh nhóm, ảnh quảng cáo, ảnh chuyển tiếp. Xem lại và xoá những ảnh không cần.</string>
     <string name="cat_clean">Đã sạch</string>
     <string name="cat_count">%1$d mục · %2$s</string>
     <string name="cat_duplicates">Ảnh trùng</string>
@@ -15,6 +17,8 @@
     <string name="cat_similar_sub">Ảnh chụp liên tiếp gần như giống nhau. Bclean giữ lại tấm đẹp nhất.</string>
     <string name="cat_videos">Video nặng</string>
     <string name="cat_videos_sub">Video sắp xếp theo dung lượng. Chạm để nén thay vì xoá.</string>
+    <string name="chat_cache_body">Phần này nằm trong bộ nhớ riêng của Zalo, Android không cho app khác xoá. Tự dọn: Zalo &gt; Cá nhân &gt; Dữ liệu trên máy &gt; Xoá bộ nhớ đệm, hoặc Cài đặt &gt; Ứng dụng &gt; Zalo &gt; Bộ nhớ &gt; Xoá bộ nhớ đệm (không mất tin nhắn).</string>
+    <string name="chat_cache_title">Ảnh còn trong cuộc trò chuyện Zalo?</string>
     <string name="close">Đóng</string>
     <string name="compress">Nén</string>
     <string name="compress_balanced">Vừa</string>
@@ -148,7 +152,7 @@
     <string name="tip_photos_title">Giải phóng dung lượng trong Google Photos</string>
     <string name="tip_trash_body">Ảnh xoá trong Google Photos vẫn nằm trong Thùng rác 30–60 ngày. Google Photos &gt; Thư viện &gt; Thùng rác &gt; Dọn sạch.</string>
     <string name="tip_trash_title">Dọn Thùng rác của Google Photos</string>
-    <string name="tip_zalo_body">Zalo thường chiếm hàng GB. Zalo &gt; Cá nhân &gt; Cài đặt &gt; Dữ liệu trên máy &gt; Dọn dẹp bộ nhớ.</string>
+    <string name="tip_zalo_body">Zalo thường chiếm hàng GB. Zalo &gt; Cá nhân &gt; Dữ liệu trên máy &gt; Xoá bộ nhớ đệm, rồi xoá file lớn theo từng cuộc trò chuyện.</string>
     <string name="tip_zalo_title">Dọn dữ liệu Zalo, Messenger</string>
     <string name="tips_footer">Android không cho app thường xoá bộ nhớ đệm của app khác. Bclean không hứa \"tăng tốc\" hay \"làm mát máy\" — chỉ dọn những gì thật sự dọn được.</string>
     <string name="tips_title">Mẹo giải phóng dung lượng</string>

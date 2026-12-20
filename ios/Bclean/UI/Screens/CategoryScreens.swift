@@ -52,7 +52,10 @@ struct MediaGridView: View {
         let list = items
         Group {
             if list.isEmpty {
-                EmptyStateView(icon: "checkmark.seal.fill", title: L("empty_title"), message: L("empty_body"))
+                VStack(spacing: 16) {
+                    EmptyStateView(icon: "checkmark.seal.fill", title: L("empty_title"), message: L("empty_body"))
+                    if category == .chatApps { ChatCacheTip().padding(.horizontal) }
+                }
             } else {
                 ScrollView {
                     Text(category.subtitle)
@@ -61,6 +64,9 @@ struct MediaGridView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal)
                         .padding(.top, 8)
+                    if category == .chatApps {
+                        ChatCacheTip().padding(.horizontal).padding(.vertical, 4)
+                    }
                     LazyVGrid(columns: columns, spacing: 4) {
                         ForEach(list) { item in
                             MediaCell(item: item, selected: selected.contains(item.id))
@@ -247,5 +253,21 @@ struct GroupedMediaView: View {
         }
         .padding(12)
         .background(Theme.cardBackground, in: RoundedRectangle(cornerRadius: 16))
+    }
+}
+
+/// Hướng dẫn dọn bộ nhớ đệm bên trong Zalo — phần iOS không cho Bclean tự xoá
+struct ChatCacheTip: View {
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "info.circle.fill").foregroundStyle(.green)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(L("chat_cache_title")).font(.subheadline.weight(.semibold))
+                Text(L("chat_cache_body")).font(.footnote).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .background(Color.green.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
     }
 }
